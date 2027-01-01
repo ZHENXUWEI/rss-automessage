@@ -66,6 +66,7 @@ public final class ForgeSmoke {
                 Screen settings = factory.screenFunction().apply(Minecraft.getInstance(), screen());
                 check(settings instanceof YACLScreen, "native Mods config factory creates YACL screen");
                 open(settings);
+                checkTabs((YACLScreen) settings);
                 pressByKey("config.auto-messenger.txt.choose");
                 check(screen() instanceof YACLScreen && screen() != settings, "TXT chooser opens through settings button");
                 press("alpha.txt");
@@ -138,6 +139,21 @@ public final class ForgeSmoke {
             failure.printStackTrace();
             throw new RuntimeException("Forge smoke test failed", failure);
         }
+    }
+
+    private void checkTabs(YACLScreen settings) {
+        var bar = settings.tabNavigationBar;
+        var categories = settings.config.categories();
+        check(bar.getTabs().size() == 3 && categories.size() == 3,
+                "26.4 tab group contains scheduled, reply and display settings");
+        boolean labelsMatch = true;
+        for (int index : new int[]{1, 2, 0}) {
+            bar.selectTab(index, false);
+            var button = bar.currentTabButton();
+            labelsMatch &= button != null && button.tab() == bar.getTabs().get(index)
+                    && button.getMessage().getString().equals(categories.get(index).name().getString());
+        }
+        check(labelsMatch, "switching tabs selects the corresponding 26.4 button and category label");
     }
 
     private void step(int next) { phase = next; deadline = System.currentTimeMillis() + 15000; }

@@ -2,6 +2,7 @@
 
 .gradle/
 .gradle-agent/
+__pycache__/
 build/
 out/
 classes/

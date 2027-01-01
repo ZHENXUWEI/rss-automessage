@@ -2,7 +2,7 @@
 # **中文版**
 
 # RS's AutoMessage
-此分支为 **Forge 26.3** 版（`forge-26.3`）。配置入口使用 Forge 原生 Mods 页面。
+此分支为 **Forge 26.4** 版（`forge-26.4`）。配置入口使用 Forge 原生 Mods 页面。
 
 ## ✨ 功能特性
 
@@ -20,16 +20,16 @@
 
 | 依赖项 | 版本要求 | 下载链接 |
 |--------|---------|---------|
-| **Forge** | 66.0.13（Minecraft 26.3 / Java 25） | [Download](https://files.minecraftforge.net/net/minecraftforge/forge/index_26.3.html) |
-| **YACL Reforged（已内置）** | 3.9.7+26.3 | 无需单独下载 |
+| **Forge** | 67.0.8（Minecraft 26.4 / Java 25） | [Download](https://files.minecraftforge.net/net/minecraftforge/forge/index_26.4.html) |
+| **YACL Reforged（已内置）** | 3.9.7+26.4-automessage.1 | 无需单独下载 |
 
-YACL Reforged 是保留 YACL API 的第三方 Forge 移植版，已通过 Forge Jar-in-Jar 完整内置。玩家只需将 AutoMessage 的一个 JAR 放入当前实例的 `mods/` 目录。原作者许可证、对应源码和构建来源均保留，详见 [Forge 构建说明](docs/FORGE-BUILD.md)。
+本分支以 SvyatON 的 YACL Reforged 26.3 源码为基础，适配 Minecraft 26.4，并通过 Forge Jar-in-Jar 内置这个本地移植版。玩家只需将 AutoMessage 的一个 JAR 放入当前实例的 `mods/` 目录。原作者许可证、对应源码和构建来源均保留，详见 [Forge 构建说明](docs/FORGE-BUILD.md)。
 
 ---
 
 ## 📥 安装说明
 
-1. 安装 Minecraft 26.3、Java 25、Forge 66.0.13
+1. 安装 Minecraft 26.4、Java 25、Forge 67.0.8
 2. 下载本模组 `.jar` 文件
 3. 将文件放入 `.minecraft/mods/` 文件夹
 4. 启动游戏，在 **Mods** 菜单中确认加载成功
@@ -38,7 +38,7 @@ YACL Reforged 是保留 YACL API 的第三方 Forge 移植版，已通过 Forge 
 
 ## 🚀 使用指南
 
-### TXT 文本选择（Minecraft 26.3）
+### TXT 文本选择（Minecraft 26.4）
 
 首次启动会在**当前游戏实例根目录**创建空文件夹 `rss-automessage/`（与 `mods/`、`config/` 同级；启用版本隔离时位于该版本的游戏目录）。
 
@@ -62,16 +62,12 @@ TXT 每行一条消息；`/` 开头表示指令，`#` 或 `//` 开头表示注�
 
 安装并进入游戏后，按 `Esc` → **Mods** → 找到 **RS's AutoMessage** → **配置** 即可打开设置界面。
 
-![配置界面主菜单](./docs/images/config_main.png)
-
 ### 1. 定时发送设置
 
 #### 启用功能
 - **启用定时发送** - 开启自动发送功能
 - **进入服务器时发送** - 加入服务器立即执行一次发送
 - **发送间隔** - 设置循环间隔（毫秒，1000ms = 1秒）
-
-![定时发送设置](./docs/images/scheduled_settings.png)
 
 #### 编辑消息列表
 在 **定时发送列表** 中添加消息，支持两种格式：
@@ -83,8 +79,6 @@ TXT 每行一条消息；`/` 开头表示指令，`#` 或 `//` 开头表示注�
 
 **发送逻辑**：当间隔到达时，模组会**一次性顺序发送**列表中的所有内容，每条间隔 150ms 避免卡顿。
 
-![消息列表示例](./docs/images/message_list.png)
-
 ### 2. 自动回复设置
 
 #### 配置触发器
@@ -93,16 +87,11 @@ TXT 每行一条消息；`/` 开头表示指令，`#` 或 `//` 开头表示注�
 - **回复消息内容** - 设置回复内容（支持指令，以 `/` 开头）
 - **回复冷却** - 防止刷屏的最小间隔（毫秒）
 
-![自动回复设置](./docs/images/autoreply_settings.png)
-
 **工作原理**：当收到聊天消息包含**任一**关键词时（不区分大小写），自动发送回复消息。
 
 ### 3. 倒计时显示
 
-启用 **显示倒计时** 后，屏幕左下角会显示下次发送的剩余时间：
-
-
-&gt; **提示**：修改显示设置后需要重启游戏生效。
+启用 **显示倒计时** 后，屏幕左下角会显示下次发送的剩余时间。保存设置后，进入游戏世界即可查看倒计时。
 
 ---
 
@@ -152,9 +141,9 @@ A: 在配置界面关闭 "启用定时发送" 即可，不需要重启游戏。
 ---
 <p align="center">
   Made with ❤️ by <b>Real_SShwer</b><br>
-  <a href="https://github.com/yourusername/rss-automessage">GitHub</a> • 
-  <a href="https://github.com/yourusername/rss-automessage/issues">问题反馈</a> • 
-  <a href="https://github.com/yourusername/rss-automessage/releases">下载 Releases</a>
+  <a href="https://github.com/ZHENXUWEI/rss-automessage">GitHub</a> •
+  <a href="https://github.com/ZHENXUWEI/rss-automessage/issues">问题反馈</a> •
+  <a href="https://github.com/ZHENXUWEI/rss-automessage/releases">下载 Releases</a>
 </p>
 
 
@@ -163,7 +152,7 @@ A: 在配置界面关闭 "启用定时发送" 即可，不需要重启游戏。
 # English
 
 # RS's AutoMessage
-This branch targets **Forge 26.3** (`forge-26.3`). Open settings from the native Forge Mods screen.
+This branch targets **Forge 26.4** (`forge-26.4`). Open settings from the native Forge Mods screen.
 
 ## ✨ Features
 
@@ -180,16 +169,16 @@ This branch targets **Forge 26.3** (`forge-26.3`). Open settings from the native
 
 | Dependency | Version | Download |
 |------------|---------|----------|
-| **Forge** | 66.0.13 (Minecraft 26.3 / Java 25) | [Download](https://files.minecraftforge.net/net/minecraftforge/forge/index_26.3.html) |
-| **YACL Reforged (included)** | 3.9.7+26.3 | No separate download |
+| **Forge** | 67.0.8 (Minecraft 26.4 / Java 25) | [Download](https://files.minecraftforge.net/net/minecraftforge/forge/index_26.4.html) |
+| **YACL Reforged (included)** | 3.9.7+26.4-automessage.1 | No separate download |
 
-YACL Reforged is an unofficial Forge port preserving the YACL API, included unchanged through Forge Jar-in-Jar. Players install only the AutoMessage release JAR in their game instance's `mods/` folder. Original licenses, corresponding sources and build provenance are retained; see [Forge build instructions](docs/FORGE-BUILD.md).
+This branch bundles a local Minecraft 26.4 port of SvyatON's YACL Reforged 26.3 sources through Forge Jar-in-Jar. Players install only the AutoMessage release JAR in their game instance's `mods/` folder. Original licenses, corresponding sources and build provenance are retained; see [Forge build instructions](docs/FORGE-BUILD.md).
 
 ---
 
 ## 📥 Installation
 
-1. Install Minecraft 26.3, Java 25 and Forge 66.0.13
+1. Install Minecraft 26.4, Java 25 and Forge 67.0.8
 2. Download the mod `.jar` file
 3. Place the file into your `.minecraft/mods/` folder
 4. Launch the game and verify the mod is loaded in the **Mods** menu
@@ -198,7 +187,7 @@ YACL Reforged is an unofficial Forge port preserving the YACL API, included unch
 
 ## 🚀 Usage Guide
 
-### TXT Text Selection (Minecraft 26.3)
+### TXT Text Selection (Minecraft 26.4)
 
 On first launch the mod creates an **empty** `rss-automessage/` folder beside `mods/` and `config/` in the current game instance. For isolated launcher profiles, use that profile's game directory.
 
@@ -210,16 +199,12 @@ A successful switch replaces the message list, stops the old queue and resets th
 
 After installation, press `Esc` → **Mods** → find **RS's AutoMessage** → **Configure** to open the settings interface.
 
-![Main Config Screen](./docs/images/config_main.png)
-
 ### 1. Scheduled Messages Settings
 
 #### Enable Features
 - **Enable Scheduled Messages** - Turns on automatic message sending
 - **Send on Join** - Execute a send immediately upon joining a server
 - **Send Interval** - Set the loop interval (milliseconds, 1000ms = 1 second)
-
-![Scheduled Settings](./docs/images/scheduled_settings.png)
 
 #### Edit Message List
 Add messages in the **Scheduled Message List**. Two formats are supported:
@@ -231,8 +216,6 @@ Add messages in the **Scheduled Message List**. Two formats are supported:
 
 **Sending Logic**: When the interval is reached, the mod will send **all items in the list sequentially**, with a 150ms delay between each to prevent lag.
 
-![Message List Example](./docs/images/message_list.png)
-
 ### 2. Auto Reply Settings
 
 #### Configure Triggers
@@ -241,15 +224,11 @@ Add messages in the **Scheduled Message List**. Two formats are supported:
 - **Reply Message** - Set the reply content (supports commands starting with `/`)
 - **Reply Cooldown** - Minimum interval between replies to prevent spam (milliseconds)
 
-![Auto Reply Settings](./docs/images/autoreply_settings.png)
-
 **How it Works**: When a chat message containing **any** of the keywords is received (case-insensitive), the reply message is automatically sent.
 
 ### 3. Countdown Display
 
-Enable **Show Countdown** to display the remaining time until the next send in the bottom-left corner of the screen:
-
-> **Note**: Display settings require a game restart to take effect.
+Enable **Show Countdown** to display the remaining time until the next send in the bottom-left corner of the screen. Save the settings and enter a world to see the countdown.
 
 ---
 
@@ -300,8 +279,8 @@ A: Turn off "Enable Scheduled Messages" in the configuration interface. No game 
 
 <p align="center">
   Made with ❤️ by <b>Real_SShwer</b><br>
-  <a href="https://github.com/yourusername/rss-automessage">GitHub</a> • 
-  <a href="https://github.com/yourusername/rss-automessage/issues">Issues</a> • 
-  <a href="https://github.com/yourusername/rss-automessage/releases">Releases</a>
+  <a href="https://github.com/ZHENXUWEI/rss-automessage">GitHub</a> •
+  <a href="https://github.com/ZHENXUWEI/rss-automessage/issues">Issues</a> •
+  <a href="https://github.com/ZHENXUWEI/rss-automessage/releases">Releases</a>
 </p>
 

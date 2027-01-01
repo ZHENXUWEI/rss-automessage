@@ -12,6 +12,25 @@ properties = dict(line.split('=', 1) for line in (root / 'gradle.properties').re
 version = properties['yacl_version']
 artifact = root / f"build/libs/rss-automessage-forge-{properties['mod_version']}.jar"
 dependency = root / '.gradle-agent/yacl-repository/dev/svyaton/yacl-reforged' / version / f'yacl-reforged-{version}.jar'
+source_dir = root / '.gradle-agent/yacl-source' / properties['minecraft_version']
+provenance = json.loads(dependency.with_name('provenance.json').read_text(encoding='utf-8'))
+assert provenance['modified'] and provenance['version'] == version
+assert provenance['corresponding_source'] == 'ported-sources.zip'
+for file, key in [
+    (source_dir / 'upstream.zip', 'source_archive_sha256'),
+    (source_dir / 'ported-sources.zip', 'corresponding_source_sha256'),
+    (dependency.with_name(f'yacl-reforged-{version}-sources.jar'), 'sources_sha256'),
+    (dependency, 'binary_sha256'),
+]:
+    assert hashlib.sha256(file.read_bytes()).hexdigest() == provenance[key], file
+with zipfile.ZipFile(source_dir / 'ported-sources.zip') as sources:
+    assert sources.testzip() is None
+    prefix = 'yacl-reforged-26.4/'
+    for name in ['LICENSE', 'build.gradle.kts', 'gradle/wrapper/gradle-wrapper.jar',
+                 'versions/26.4-forge/gradle.properties', 'src/main/java/dev/isxander/yacl3/api/YetAnotherConfigLib.java']:
+        assert prefix + name in sources.namelist(), name
+    changes = sources.read(prefix + 'src/legal/MODIFICATIONS.md')
+    assert version.encode() in changes and provenance['source_commit'].encode() in changes
 with zipfile.ZipFile(artifact) as jar:
     assert jar.testzip() is None
     names = jar.namelist()
@@ -32,12 +51,22 @@ with zipfile.ZipFile(artifact) as jar:
     assert hashlib.sha256(nested).digest() == hashlib.sha256(dependency.read_bytes()).digest(), 'Embedded YACL must be the unchanged verified build'
     mods = tomllib.loads(jar.read('META-INF/mods.toml').decode('utf-8'))
     required = {item['modId']: item for item in mods['dependencies']['rss_automessage']}
+    assert required['minecraft']['versionRange'] == f"[{properties['minecraft_version']}]"
+    assert required['forge']['versionRange'] == f"[{properties['forge_version']},)"
     assert required['yacl_reforged']['versionRange'] == f'[{version}]'
     assert 'META-INF/THIRD-PARTY-NOTICES.md' in names
     with zipfile.ZipFile(io.BytesIO(nested)) as yacl:
         assert yacl.testzip() is None
-        mod = tomllib.loads(yacl.read('META-INF/mods.toml').decode('utf-8'))['mods'][0]
+        manifest = tomllib.loads(yacl.read('META-INF/mods.toml').decode('utf-8'))
+        mod = manifest['mods'][0]
         assert mod['modId'] == 'yacl_reforged' and mod['version'] == version
+        assert manifest['loaderVersion'] == mods['loaderVersion'] == f"[{properties['loader_version']},)"
+        for dep in manifest['dependencies']['yacl_reforged']:
+            assert dep['versionRange'] == required[dep['modId']]['versionRange']
+        assert yacl.read('META-INF/MODIFICATIONS.md') == changes
+        for mod_jar in (jar, yacl):
+            pack = json.loads(mod_jar.read('pack.mcmeta'))['pack']
+            assert pack['min_format'] == pack['max_format'] == 104
         assert 'dev/isxander/yacl3/api/YetAnotherConfigLib.class' in yacl.namelist()
         for notice in ['LICENSE', 'NOTICE', 'MODIFICATIONS.md', 'THIRD-PARTY-LICENSES.md']:
             assert f'META-INF/{notice}' in yacl.namelist(), notice

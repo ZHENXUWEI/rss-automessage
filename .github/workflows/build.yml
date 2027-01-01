@@ -21,7 +21,7 @@ jobs:
           distribution: 'microsoft'
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
-      - name: prepare pinned YACL Reforged dependency
+      - name: prepare YACL Reforged from pinned sources and the 26.4 port
         run: python3 scripts/prepare-yacl.py
       - name: build
         run: ./gradlew --gradle-user-home .gradle-agent build
@@ -36,4 +36,5 @@ jobs:
             build/libs/
             .gradle-agent/yacl-repository/dev/svyaton/yacl-reforged/**/*-sources.jar
             .gradle-agent/yacl-repository/dev/svyaton/yacl-reforged/**/provenance.json
-            .gradle-agent/yacl-source/*/upstream.zip
+            .gradle-agent/yacl-source/26.4/upstream.zip
+            .gradle-agent/yacl-source/26.4/ported-sources.zip
