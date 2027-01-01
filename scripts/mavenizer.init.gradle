@@ -6,6 +6,33 @@ allprojects { project ->
         project.extensions.getByName('fgtools').configure('mavenizer') { definition ->
             definition.classpath.from(tool)
         }
+        // The generated Forge module lists its compile dependencies explicitly.
+        // Reuse the verified jars and FML metadata instead of querying the Forge
+        // Maven proxy a second time for both those jars and ordinary Central modules.
+        def cache = new File(gradle.gradleUserHomeDir,
+                'caches/minecraftforge/forgegradle/mavenizer/caches/maven/forge')
+        project.repositories.maven {
+            name = 'VerifiedForgeLibraries'
+            url = cache.toURI()
+            metadataSources { gradleMetadata(); artifact() }
+            content {
+                includeGroup('net.minecraftforge')
+                excludeModule('net.minecraftforge', 'forge')
+                includeModule('org.spongepowered', 'mixin')
+            }
+        }
+        project.repositories.mavenCentral {
+            content {
+                excludeGroup('net.minecraftforge')
+                excludeGroup('com.mojang')
+                excludeGroup('net.minecraft')
+            }
+        }
+        project.repositories.withType(org.gradle.api.artifacts.repositories.MavenArtifactRepository).configureEach { repo ->
+            if (repo.url?.host == 'maven.minecraftforge.net') {
+                repo.content { includeGroup('net.minecraftforge') }
+            }
+        }
         println 'Using checksum-verified Minecraft Mavenizer 0.5.14'
     }
 }
