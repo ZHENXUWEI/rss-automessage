@@ -1,6 +1,8 @@
 package cn.islys.config;
 
 import cn.islys.RSsAutoMessageClient;
+import cn.islys.util.MessageFormat;
+import cn.islys.util.MessageImporter;
 import dev.isxander.yacl3.config.v2.api.ConfigClassHandler;
 import dev.isxander.yacl3.config.v2.api.SerialEntry;
 import dev.isxander.yacl3.config.v2.api.serializer.GsonConfigSerializerBuilder;
@@ -20,17 +22,13 @@ public class AutoMessengerConfig {
                     .build();
 
     @SerialEntry
-    public boolean enableScheduledMessages = true;
+    public boolean enableScheduledMessages = false;
 
     @SerialEntry
     public boolean sendOnJoin = true;
 
     @SerialEntry
-    public List<String> scheduledMessageList = new ArrayList<>(Arrays.asList(
-            "欢迎来到服务器！|msg",
-            "warp spawn|cmd",
-            "祝游戏愉快！|msg"
-    ));
+    public List<String> scheduledMessageList = new ArrayList<>();
 
     @SerialEntry
     public int currentMessageIndex = 0;
@@ -76,47 +74,36 @@ public class AutoMessengerConfig {
     }
 
     public static void load() {
-        HANDLER.load();
-
+        boolean loaded = HANDLER.load();
         AutoMessengerConfig config = getInstance();
-        if (config.showAllMessages) {
-            config.showAllMessages = false;
-            save();  // 立即保存，确保下次启动也是关闭状态
-            System.out.println("[AutoMessage] 已自动关闭「显示全部消息」以防止卡顿");
+        if (!loaded) {
+            config.enableScheduledMessages = false;
+            config.enableAutoReply = false;
         }
+        if (config.scheduledMessageList == null) config.scheduledMessageList = new ArrayList<>();
+        if (config.autoReplyTriggers == null) config.autoReplyTriggers = new ArrayList<>();
+        config.scheduledMessageList.removeIf(java.util.Objects::isNull);
+        config.autoReplyTriggers.removeIf(java.util.Objects::isNull);
+        if (config.selectedTextFile == null) config.selectedTextFile = "";
+        if (config.autoReplyMessage == null) config.autoReplyMessage = "";
+        config.showAllMessages = false;
+        config.sendIntervalMs = Math.clamp(config.sendIntervalMs, 1000, 3600000);
+        config.autoReplyCooldownMs = Math.clamp(config.autoReplyCooldownMs, 500, 60000);
+        if (config.scheduledMessageList.size() > MessageFormat.MAX_MESSAGES) {
+            config.enableScheduledMessages = false;
+        }
+    }
+
+    public void replaceMessages(List<String> messages, String filename) {
+        MessageImporter.cancelImport();
+        scheduledMessageList = new ArrayList<>(messages);
+        selectedTextFile = filename;
+        currentMessageIndex = 0;
+        RSsAutoMessageClient client = RSsAutoMessageClient.getInstance();
+        if (client != null) client.onMessageListChanged();
     }
 
     public static void save() {
         HANDLER.save();
-    }
-
-    // 解析消息条目
-    public static class MessageEntry {
-        public final String content;
-        public final boolean isCommand;
-
-        public MessageEntry(String raw) {
-            String[] parts = raw.split("\\|", 2);
-            this.content = parts[0];
-            this.isCommand = parts.length > 1 && "cmd".equalsIgnoreCase(parts[1]);
-        }
-
-        public String getSendText() {
-            if (isCommand && content.startsWith("/")) {
-                return content.substring(1);
-            }
-            return content;
-        }
-    }
-
-    // 获取所有定时消息
-    public List<MessageEntry> getScheduledMessages() {
-        List<MessageEntry> list = new ArrayList<>();
-        for (String raw : scheduledMessageList) {
-            if (!raw.trim().isEmpty()) {
-                list.add(new MessageEntry(raw));
-            }
-        }
-        return list;
     }
 }

@@ -10,7 +10,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.network.chat.Component;
 
-import java.nio.file.Path;
+import com.mojang.blaze3d.Blaze3D;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -20,6 +20,7 @@ public class ModConfigScreen {
     private static final SystemToast.SystemToastId FILE_OPERATION_TOAST = new SystemToast.SystemToastId(5000L);
 
     public static Screen create(Screen parent) {
+        MessageImporter.cancelImport();
         AutoMessengerConfig config = AutoMessengerConfig.getInstance();
         AutoMessengerConfig defaults = new AutoMessengerConfig();
 
@@ -45,13 +46,12 @@ public class ModConfigScreen {
                 defaults.enableScheduledMessages,
                 () -> config.enableScheduledMessages,
                 value -> {
+                    if (value == config.enableScheduledMessages) return;
                     config.enableScheduledMessages = value;
-                    if (!value) {
-                        RSsAutoMessageClient client = RSsAutoMessageClient.getInstance();
-                        if (client != null) {
-                            client.stopAllSending();
-                        }
-                    }
+                    RSsAutoMessageClient client = RSsAutoMessageClient.getInstance();
+                    if (client == null) return;
+                    if (value) client.resetCountdown();
+                    else client.stopAllSending();
                 }
         ));
 
@@ -95,6 +95,7 @@ public class ModConfigScreen {
                         .text(Component.translatable("config.auto-messenger.txt.open"))
                         .description(OptionDescription.of(Component.translatable("config.auto-messenger.txt.choose.desc")))
                         .action((screen, option) -> {
+                            MessageImporter.cancelImport();
                             if (screen.pendingChanges()) screen.finishOrSave();
                             Minecraft.getInstance().gui.setScreen(TextSelectionScreen.create(parent));
                         })
@@ -126,12 +127,10 @@ public class ModConfigScreen {
         statsGroup.option(ButtonOption.createBuilder()
                 .name(Component.translatable("config.auto-messenger.clear_list"))
                 .action((screen, option) -> {
-                    config.scheduledMessageList.clear();
-                    config.selectedTextFile = "";
-                    RSsAutoMessageClient client = RSsAutoMessageClient.getInstance();
-                    if (client != null) client.onMessageListChanged();
+                    if (screen.pendingChanges()) screen.finishOrSave();
+                    config.replaceMessages(List.of(), "");
                     AutoMessengerConfig.save();
-                    Minecraft.getInstance().gui.setScreen(ModConfigScreen.create(null));
+                    Minecraft.getInstance().gui.setScreen(ModConfigScreen.create(parent));
                 })
                 .build());
 
@@ -150,8 +149,7 @@ public class ModConfigScreen {
                         () -> messageEditor.visibleMessages(config.scheduledMessageList),
                         newVal -> {
                             List<String> updated = messageEditor.merge(newVal);
-                            if (!updated.equals(config.scheduledMessageList)) config.selectedTextFile = "";
-                            config.scheduledMessageList = updated;
+                            if (!updated.equals(config.scheduledMessageList)) config.replaceMessages(updated, "");
                         }
                 )
                 .initial(Component.translatable("config.auto-messenger.message_entry.default").getString())
@@ -166,7 +164,7 @@ public class ModConfigScreen {
                 .name(Component.translatable("config.auto-messenger.file_operations"))
                 .collapsed(false);
 
-        addFileButtons(fileGroup);
+        addFileButtons(fileGroup, parent);
         scheduledCat.group(fileGroup.build());
 
         return scheduledCat.build();
@@ -190,7 +188,7 @@ public class ModConfigScreen {
             client.gui.hud.getChat().addClientSystemMessage(message);
         }
     }
-    private static void addFileButtons(OptionGroup.Builder group) {
+    private static void addFileButtons(OptionGroup.Builder group, Screen parent) {
         group.option(LabelOption.create(
                 Component.translatable("config.auto-messenger.import_notice.line1")
                         .append(Component.literal("\n"))
@@ -203,7 +201,7 @@ public class ModConfigScreen {
         group.option(ButtonOption.createBuilder()
                 .name(Component.translatable("config.auto-messenger.open_folder"))
                 .action((screen, option) -> {
-                    openFolderNative(MessageImporter.getConfigDir());
+                    openFolderNative();
                 })
                 .build());
 
@@ -220,65 +218,39 @@ public class ModConfigScreen {
                                     .withStyle(ChatFormatting.YELLOW)
                     );
 
-                    new Thread(() -> {
-                        MessageImporter.ImportResult result = MessageImporter.importFromDefault();
-                        client.execute(() -> {
-                            if (result.success()) {
-                                showFeedback(client,
-                                        Component.translatable("chat.auto-messenger.import.success", result.message())
-                                                .withStyle(ChatFormatting.GREEN)
-                                );
-                                client.gui.setScreen(ModConfigScreen.create(null));
-                            } else {
-                                showFeedback(client,
-                                        Component.translatable("chat.auto-messenger.import.failed", result.message())
-                                                .withStyle(ChatFormatting.RED)
-                                );
-                            }
-                        });
-                    }, "AutoMessage-Import").start();
+                    if (screen.pendingChanges()) {
+                        screen.finishOrSave();
+                        client.gui.setScreen(ModConfigScreen.create(parent));
+                    }
+                    Screen owner = client.gui.screen();
+                    MessageImporter.importDefaultAsync(owner, result -> {
+                        if (result.success()) {
+                            showFeedback(client, Component.translatable("chat.auto-messenger.import.success", result.message())
+                                    .withStyle(ChatFormatting.GREEN));
+                            client.gui.setScreen(ModConfigScreen.create(parent));
+                        } else {
+                            showFeedback(client, Component.translatable("chat.auto-messenger.import.failed", result.message())
+                                    .withStyle(ChatFormatting.RED));
+                        }
+                    });
                 })
                 .build());
     }
 
-    /**
-     * 使用操作系统原生命令打开文件夹（与 Minecraft 原版一致）
-     */
-    private static void openFolderNative(Path dir) {
+    private static void openFolderNative() {
+        Minecraft client = Minecraft.getInstance();
         try {
-            if (!java.nio.file.Files.exists(dir)) {
-                java.nio.file.Files.createDirectories(dir);
-            }
-
-            String os = System.getProperty("os.name").toLowerCase();
-            String path = dir.toAbsolutePath().toString();
-
-            if (os.contains("win")) {
-                new ProcessBuilder("explorer.exe", path).start();
-            } else if (os.contains("mac")) {
-                new ProcessBuilder("open", path).start();
-            } else {
-                new ProcessBuilder("xdg-open", path).start();
-            }
-
-            Minecraft.getInstance().execute(() -> {
-                showFeedback(Minecraft.getInstance(),
-                        Component.translatable("chat.auto-messenger.folder.opened")
-                                .withStyle(ChatFormatting.GREEN)
-                );
-            });
-
-        } catch (Exception e) {
-            Minecraft.getInstance().execute(() -> {
-                showFeedback(Minecraft.getInstance(),
-                        Component.translatable("chat.auto-messenger.folder.failed")
-                                .withStyle(ChatFormatting.RED)
-                );
-                showFeedback(Minecraft.getInstance(),
-                        Component.literal("§7路径: " + dir.toAbsolutePath())
-                );
-            });
+            MessageImporter.ensureConfigDirectory();
+            Blaze3D.openPath(MessageImporter.getConfigDir());
+            showFeedback(client, Component.translatable("chat.auto-messenger.folder.opened").withStyle(ChatFormatting.GREEN));
+        } catch (java.io.IOException | RuntimeException error) {
+            showFeedback(client, Component.translatable("chat.auto-messenger.folder.failed").withStyle(ChatFormatting.RED));
         }
+    }
+
+    private static void cancelReply() {
+        RSsAutoMessageClient client = RSsAutoMessageClient.getInstance();
+        if (client != null) client.cancelPendingReply();
     }
 
     private static ConfigCategory buildReplyCategory(AutoMessengerConfig defaults, AutoMessengerConfig config) {
@@ -289,11 +261,15 @@ public class ModConfigScreen {
                         Component.translatable("config.auto-messenger.enable_autoreply.desc"),
                         defaults.enableAutoReply,
                         () -> config.enableAutoReply,
-                        value -> config.enableAutoReply = value))
+                        value -> {
+                            if (value != config.enableAutoReply) cancelReply();
+                            config.enableAutoReply = value;
+                        }))
                 .group(ListOption.<String>createBuilder()
                         .name(Component.translatable("config.auto-messenger.trigger_keywords"))
                         .description(OptionDescription.of(Component.translatable("config.auto-messenger.trigger_keywords.desc")))
                         .binding(defaults.autoReplyTriggers, () -> new ArrayList<>(config.autoReplyTriggers), newVal -> {
+                            if (!config.autoReplyTriggers.equals(newVal)) cancelReply();
                             config.autoReplyTriggers.clear();
                             config.autoReplyTriggers.addAll(newVal);
                         })
@@ -303,7 +279,10 @@ public class ModConfigScreen {
                 .option(Option.<String>createBuilder()
                         .name(Component.translatable("config.auto-messenger.reply_message"))
                         .description(OptionDescription.of(Component.translatable("config.auto-messenger.reply_message.desc")))
-                        .binding(defaults.autoReplyMessage, () -> config.autoReplyMessage, value -> config.autoReplyMessage = value)
+                        .binding(defaults.autoReplyMessage, () -> config.autoReplyMessage, value -> {
+                            if (!config.autoReplyMessage.equals(value)) cancelReply();
+                            config.autoReplyMessage = value;
+                        })
                         .controller(StringControllerBuilder::create)
                         .build())
                 .option(Option.<Integer>createBuilder()

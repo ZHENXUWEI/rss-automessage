@@ -2,7 +2,7 @@ package cn.islys;
 
 import cn.islys.command.AutoMessageCommand;
 import cn.islys.config.AutoMessengerConfig;
-import cn.islys.config.AutoMessengerConfig.MessageEntry;
+import cn.islys.util.MessageFormat;
 import cn.islys.hud.CountdownHud;
 import cn.islys.util.MessageImporter;
 import cn.islys.config.ModConfigScreen;
@@ -19,8 +19,8 @@ import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.minecraft.client.Minecraft;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 
 @Mod(value = RSsAutoMessage.MOD_ID, dist = Dist.CLIENT)
 public class RSsAutoMessageClient {
@@ -32,12 +32,6 @@ public class RSsAutoMessageClient {
 
     private long lastSendTime = 0;
     private int remainingMs = 0;
-
-    private List<MessageEntry> pendingMessages = null;
-    private int sendIndex = 0;
-    private int sendTickDelay = 0;
-
-    private volatile boolean stopRequested = false;
 
     public RSsAutoMessageClient(IEventBus modBus, ModContainer container) {
         instance = this;
@@ -62,169 +56,105 @@ public class RSsAutoMessageClient {
     }
 
     private void onChatReceived(ClientChatReceivedEvent event) {
-        // Include player/disguised chat, as Fabric CHAT does, but exclude system messages.
-        if (!(event instanceof ClientChatReceivedEvent.System)) {
-            autoReply.onChatMessage(event.getMessage().getString());
+        if (event instanceof ClientChatReceivedEvent.Player player) {
+            var chat = player.getPlayerChatMessage();
+            receiveChat(chat.filterMask().apply(chat.signedContent()), chat.sender());
+        } else if (!(event instanceof ClientChatReceivedEvent.System)) {
+            receiveChat(event.getMessage().getString(), null);
         }
+    }
+
+    private void receiveChat(String message, UUID sender) {
+        Minecraft client = Minecraft.getInstance();
+        AutoMessengerConfig config = AutoMessengerConfig.getInstance();
+        if (!config.enableAutoReply || client.player == null) return;
+        autoReply.receive(client.getConnection(), client.player.getUUID(), sender, message,
+                config.autoReplyTriggers, config.autoReplyMessage, config.autoReplyCooldownMs,
+                nowMs(), ThreadLocalRandom.current().nextInt(500, 1500));
+    }
+
+    private static long nowMs() {
+        return System.nanoTime() / 1_000_000L;
     }
 
     private void onServerJoined() {
+        autoReply.reset();
+        scheduler.reset();
+        resetCountdown();
         AutoMessengerConfig config = AutoMessengerConfig.getInstance();
-
-        stopRequested = false;
-
         if (config.sendOnJoin && config.enableScheduledMessages) {
-            sendAllScheduledMessages();
+            scheduler.start(Minecraft.getInstance().getConnection(), config.scheduledMessageList, config.randomSend);
         }
-
-        if (config.enableScheduledMessages) {
-            remainingMs = config.sendIntervalMs;
-        }
-
-        lastSendTime = System.currentTimeMillis();
-        countdownHud.updateCountdown(remainingMs);
-        AutoMessengerConfig.save();
     }
 
     private void onServerLeft() {
+        MessageImporter.cancelImport();
+        autoReply.reset();
         stopAllSending();
     }
 
     private void onClientTick(Minecraft client) {
-        if (client.player == null || client.getConnection() == null) return;
-
+        var connection = client.getConnection();
+        if (client.player == null || connection == null || !connection.isAcceptingMessages()) {
+            autoReply.reset();
+            scheduler.reset();
+            return;
+        }
         AutoMessengerConfig config = AutoMessengerConfig.getInstance();
+        long now = nowMs();
+        send(client, autoReply.poll(connection, config.enableAutoReply ? config.autoReplyMessage : null, now));
 
         if (!config.enableScheduledMessages) {
-            if (!stopRequested && pendingMessages != null) {
-                stopAllSending();
-            }
-            return;
-        } else {
-            stopRequested = false;
-        }
-
-        if (pendingMessages != null && !pendingMessages.isEmpty()) {
-            if (stopRequested) {
-                pendingMessages = null;
-                sendIndex = 0;
-                sendTickDelay = 0;
-                return;
-            }
-
-            sendTickDelay++;
-            if (sendTickDelay >= 3) {
-                sendTickDelay = 0;
-                sendNextPendingMessage(client);
-            }
+            if (scheduler.active()) stopAllSending();
             return;
         }
-
+        if (scheduler.active()) {
+            send(client, scheduler.tick(connection));
+            return;
+        }
         if (!config.enableLoop) return;
-
-        long now = System.currentTimeMillis();
-        int elapsed = (int) (now - lastSendTime);
-        remainingMs = Math.max(0, config.sendIntervalMs - elapsed);
-
+        remainingMs = (int) Math.max(0L, config.sendIntervalMs - (now - lastSendTime));
         countdownHud.updateCountdown(remainingMs);
-
-        if (remainingMs <= 0) {
-            sendAllScheduledMessages();
-            lastSendTime = now;
-            remainingMs = config.sendIntervalMs;
-            AutoMessengerConfig.save();
+        if (remainingMs == 0) {
+            scheduler.start(connection, config.scheduledMessageList, config.randomSend);
+            resetCountdown();
         }
     }
 
-    private void sendNextPendingMessage(Minecraft client) {
-        if (stopRequested) {
-            pendingMessages = null;
-            sendIndex = 0;
-            return;
-        }
-
-        if (pendingMessages == null || sendIndex >= pendingMessages.size()) {
-            pendingMessages = null;
-            sendIndex = 0;
-            return;
-        }
-
-        MessageEntry entry = pendingMessages.get(sendIndex);
-        String msg = entry.getSendText();
-
-        if (!msg.isEmpty()) {
-            if (entry.isCommand) {
-                client.player.connection.sendCommand(msg);
-            } else {
-                client.player.connection.sendChat(msg);
-            }
-        }
-
-        sendIndex++;
-
-        if (sendIndex >= pendingMessages.size()) {
-            pendingMessages = null;
-            sendIndex = 0;
+    private static void send(Minecraft client, MessageFormat message) {
+        if (message == null) return;
+        var connection = client.getConnection();
+        if (connection == null || client.player == null || connection != client.player.connection
+                || !connection.isAcceptingMessages()) return;
+        var abilities = client.computeChatAbilities();
+        if (message.isCommand()) {
+            if (abilities.canSendCommands()) connection.sendCommand(message.content());
+        } else if (abilities.canSendMessages()) {
+            connection.sendChat(message.content());
         }
     }
 
-    private void sendAllScheduledMessages() {
-        Minecraft client = Minecraft.getInstance();
-        if (client.player == null) return;
-
-        AutoMessengerConfig config = AutoMessengerConfig.getInstance();
-        List<MessageEntry> messages = config.getScheduledMessages();
-
-        if (messages == null || messages.isEmpty()) return;
-
-        List<MessageEntry> sendList = new ArrayList<>(messages);
-
-        if (config.randomSend && sendList.size() > 1) {
-            java.util.Collections.shuffle(sendList);
-        }
-
-        this.pendingMessages = sendList;
-        this.sendIndex = 0;
-        this.sendTickDelay = 0;
+    public void cancelPendingReply() {
+        autoReply.cancelPending();
     }
 
     public void stopAllSending() {
-        stopRequested = true;
-        pendingMessages = null;
-        sendIndex = 0;
-        sendTickDelay = 0;
+        scheduler.reset();
         remainingMs = 0;
         countdownHud.updateCountdown(0);
-        System.out.println("[AutoMessage] All sending stopped");
     }
 
     public void onMessageListChanged() {
-        stopAllSending();
-        resetStopFlag();
+        scheduler.reset();
         resetCountdown();
-    }
-    public void resetStopFlag() {
-        stopRequested = false;
-    }
-
-    public boolean isStopRequested() {
-        return stopRequested;
-    }
-
-    public void sendMessage(String message) {
-        scheduler.sendMessage(message);
     }
 
     public void resetCountdown() {
-        AutoMessengerConfig config = AutoMessengerConfig.getInstance();
-        lastSendTime = System.currentTimeMillis();
-        remainingMs = config.sendIntervalMs;
+        lastSendTime = nowMs();
+        remainingMs = AutoMessengerConfig.getInstance().sendIntervalMs;
         countdownHud.updateCountdown(remainingMs);
     }
 
     public int getRemainingMs() { return remainingMs; }
-    public MessageScheduler getScheduler() { return scheduler; }
-    public AutoReplyHandler getAutoReply() { return autoReply; }
-    public CountdownHud getCountdownHud() { return countdownHud; }
     public static RSsAutoMessageClient getInstance() { return instance; }
 }

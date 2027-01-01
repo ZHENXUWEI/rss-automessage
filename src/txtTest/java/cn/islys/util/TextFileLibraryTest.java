@@ -52,6 +52,9 @@ public final class TextFileLibraryTest {
             } catch (UnsupportedOperationException expected) {
                 passed++;
             }
+            checkFormat(library);
+            checkLinks(gameDir, library);
+            checkInputLimits(library);
             System.out.println("PASS: " + passed + " TXT library checks");
         } finally {
             try (var files = Files.walk(gameDir)) {
@@ -62,12 +65,85 @@ public final class TextFileLibraryTest {
         }
     }
 
+    private static void checkLinks(Path gameDir, TextFileLibrary library) throws IOException {
+        Path real = Files.createDirectory(gameDir.resolve("real"));
+        Path file = Files.writeString(real.resolve("entry.txt"), "text");
+        Path linkedDirectory = Files.createDirectory(gameDir.resolve("profile")).resolve("rss-automessage");
+        Path linkedFile = library.directory().resolve("linked.txt");
+        try {
+            Files.createSymbolicLink(linkedDirectory, real);
+            Files.createSymbolicLink(linkedFile, file);
+        } catch (IOException | UnsupportedOperationException unavailable) {
+            System.out.println("SKIP: symlink creation unavailable: " + unavailable.getMessage());
+            return;
+        }
+
+        TextFileLibrary linkedLibrary = new TextFileLibrary(linkedDirectory.getParent());
+        expectFailure(linkedLibrary::ensureDirectory, "linked TXT directory cannot be opened");
+        expectFailure(linkedLibrary::listFiles, "linked TXT directory cannot be listed");
+        expectFailure(() -> linkedLibrary.read("entry.txt"), "linked TXT directory cannot be read");
+        expectFailure(() -> TextFileLibrary.readFile(linkedDirectory.resolve("entry.txt")), "legacy parent link rejected");
+        check(!library.listFiles().contains("linked.txt"), "linked TXT not listed");
+        expectFailure(() -> library.read("linked.txt"), "linked TXT not selected");
+        expectFailure(() -> TextFileLibrary.readFile(linkedFile), "legacy file link rejected");
+    }
+
+    private static void checkFormat(TextFileLibrary library) throws IOException {
+        check(MessageFormat.decode("/msg Alex a|b|CMD").equals(new MessageFormat("msg Alex a|b", true)),
+                "command arguments retain internal pipes");
+        check(MessageFormat.decode("text|cmd|msg").equals(new MessageFormat("text|cmd", false)),
+                "only the last suffix determines the type");
+        check(MessageFormat.decode("a|b").equals(new MessageFormat("a|b", false)), "untagged text stays intact");
+        check(MessageFormat.decode("/example|msg").equals(new MessageFormat("/example", false)),
+                "chat cannot become a command");
+        check(!MessageFormat.valid(MessageFormat.decode(null).content()), "null entry cannot be sent");
+        check(MessageFormat.valid("😀".repeat(128)), "paired surrogates accepted");
+        check(!MessageFormat.valid("\uD800") && !MessageFormat.valid("\uDC00"), "isolated surrogates rejected");
+        check(!MessageFormat.valid(null) && !MessageFormat.valid("") && !MessageFormat.valid("   "), "empty text rejected");
+
+        List<String> messages = List.of("hi|there|msg", "msg Alex a|b|cmd", "literal|cmd|msg", "好😀|msg");
+        Path file = library.directory().resolve("roundtrip.txt");
+        Files.write(file, MessageFormat.exportLines(messages), StandardCharsets.UTF_8);
+        check(library.read("roundtrip.txt").messages().equals(messages), "export adds no live samples or type changes");
+        Files.write(file, MessageFormat.exportLines(List.of("/warp spawn|CMD", "plain")), StandardCharsets.UTF_8);
+        check(library.read("roundtrip.txt").messages().equals(List.of("warp spawn|cmd", "plain|msg")),
+                "export normalizes legacy commands and untagged messages");
+        for (String unsafe : List.of("#hidden|msg", "//hidden|msg", "/example|msg", "//example|cmd",
+                "leading |msg", "  spaces|msg", "a\n/other|msg", "a\r/other|msg", "x".repeat(257), "|cmd")) {
+            expectFailure(() -> MessageFormat.exportLines(List.of("ok|msg", unsafe)), "unsafe export rejected");
+        }
+        expectFailure(() -> MessageFormat.exportLines(List.of()), "empty export rejected");
+        expectFailure(() -> MessageFormat.exportLines(java.util.Collections.nCopies(10_001, "a|msg")),
+                "export cannot exceed the import limit");
+    }
+
+    private static void checkInputLimits(TextFileLibrary library) throws IOException {
+        Path file = library.directory().resolve("limits.txt");
+        Files.writeString(file, "好".repeat(256) + "\n/" + "😀".repeat(128));
+        check(library.read("limits.txt").messages().size() == 2, "length excludes the command slash and counts UTF-16 units");
+        for (String invalid : List.of("a".repeat(257), "/" + "😀".repeat(128) + "a", "a\tb", "a\u007F", "§a", "a\0")) {
+            Files.writeString(file, "before\n" + invalid + "\nafter");
+            expectFailure(() -> library.read("limits.txt"), "invalid line rejects the entire file");
+        }
+
+        Files.writeString(file, "# ignored\n" + "ok\n".repeat(10_000));
+        check(library.read("limits.txt").messages().size() == 10_000, "message limit excludes comments");
+        Files.writeString(file, "ok\n".repeat(10_001));
+        expectFailure(() -> TextFileLibrary.readFile(file), "legacy import enforces the message limit");
+
+        int limit = 8 * 1024 * 1024;
+        Files.writeString(file, "ok\n#" + "x".repeat(limit - 4));
+        check(library.read("limits.txt").messages().equals(List.of("ok|msg")), "file exactly at byte limit accepted");
+        Files.writeString(file, "x", java.nio.file.StandardOpenOption.APPEND);
+        expectFailure(() -> TextFileLibrary.readFile(file), "oversized file rejected even for a comment");
+    }
+
     private static void check(boolean condition, String name) {
         if (!condition) throw new AssertionError(name);
         passed++;
     }
 
-    private static void expectFailure(IoAction action, String name) throws Exception {
+    private static void expectFailure(IoAction action, String name) {
         try {
             action.run();
             throw new AssertionError(name);
@@ -77,6 +153,6 @@ public final class TextFileLibraryTest {
     }
 
     private interface IoAction {
-        void run() throws Exception;
+        void run() throws IOException;
     }
 }

@@ -1,76 +1,56 @@
 package cn.islys;
 
-import cn.islys.config.AutoMessengerConfig;
-import net.minecraft.client.Minecraft;
+import cn.islys.util.MessageFormat;
 
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
 
-public class AutoReplyHandler {
-    private final ScheduledExecutorService executor = Executors.newSingleThreadScheduledExecutor();
-    private long lastReplyTime = 0;
+/** Accessed only by client events. A delayed reply belongs to the original connection and text. */
+public final class AutoReplyHandler {
+    private record Pending(Object connection, String text, long due, MessageFormat message) {}
+    private Pending pending;
+    private long lastSent;
+    private boolean sent;
 
-    /**
-     * 处理接收到的聊天消息
-     */
-    public void onChatMessage(String message) {
-        AutoMessengerConfig config = AutoMessengerConfig.getInstance();
-
-        if (!config.enableAutoReply) return;
-        if (message == null || message.trim().isEmpty()) return;
-
-        // 检查冷却时间
-        long now = System.currentTimeMillis();
-        if (now - lastReplyTime < config.autoReplyCooldownMs) return;
-
-        // 检查是否匹配任一关键词
-        String lowerMsg = message.toLowerCase();
-        boolean shouldReply = false;
-
-        for (String keyword : config.autoReplyTriggers) {
-            if (keyword != null && !keyword.isEmpty()
-                    && lowerMsg.contains(keyword.toLowerCase())) {
-                shouldReply = true;
-                break;
+    void receive(Object connection, UUID self, UUID sender, String text, List<String> triggers,
+                 String reply, int cooldown, long now, int delay) {
+        if (connection == null || self.equals(sender) || pending != null || text == null || text.isBlank()
+                || reply == null || (sent && now - lastSent < cooldown)) return;
+        boolean command = reply.startsWith("/");
+        if (command && (sender == null || sender.equals(new UUID(0, 0)))) return;
+        if (!command && reply.stripLeading().startsWith("/")) return;
+        String content = command ? reply.substring(1) : reply;
+        if (!MessageFormat.valid(content)) return;
+        String lower = text.toLowerCase(Locale.ROOT);
+        for (String trigger : triggers) {
+            if (trigger != null && !trigger.isBlank() && lower.contains(trigger.toLowerCase(Locale.ROOT))) {
+                pending = new Pending(connection, reply, now + delay, new MessageFormat(content, command));
+                return;
             }
         }
-
-        if (shouldReply) {
-            lastReplyTime = now;
-            // 随机延迟 500-1500ms
-            int delay = 500 + (int) (Math.random() * 1000);
-            executor.schedule(this::sendAutoReply, delay, TimeUnit.MILLISECONDS);
-        }
     }
 
-    private void sendAutoReply() {
-        Minecraft client = Minecraft.getInstance();
-        if (client.player == null) return;
-
-        String reply = AutoMessengerConfig.getInstance().autoReplyMessage;
-        if (reply == null || reply.trim().isEmpty()) return;
-
-        if (reply.startsWith("/")) {
-            client.player.connection.sendCommand(reply.substring(1));
-        } else {
-            client.player.connection.sendChat(reply);
+    MessageFormat poll(Object connection, String enabledReply, long now) {
+        if (pending == null) return null;
+        if (pending.connection() != connection || !pending.text().equals(enabledReply)) {
+            pending = null;
+            return null;
         }
+        if (now < pending.due()) return null;
+        MessageFormat result = pending.message();
+        pending = null;
+        lastSent = now;
+        sent = true;
+        return result;
     }
 
-    public void resetCooldown() {
-        lastReplyTime = 0;
+    public void cancelPending() {
+        pending = null;
     }
 
-    public void shutdown() {
-        executor.shutdown();
-        try {
-            if (!executor.awaitTermination(5, TimeUnit.SECONDS)) {
-                executor.shutdownNow();
-            }
-        } catch (InterruptedException e) {
-            executor.shutdownNow();
-            Thread.currentThread().interrupt();
-        }
+    void reset() {
+        pending = null;
+        sent = false;
     }
 }
