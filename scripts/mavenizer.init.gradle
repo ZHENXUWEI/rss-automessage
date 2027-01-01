@@ -1,0 +1,11 @@
+// GitHub Actions uses the same verified tool for the YACL and AutoMessage builds.
+allprojects { project ->
+    project.pluginManager.withPlugin('net.minecraftforge.gradle') {
+        def tool = new File(gradle.gradleUserHomeDir, 'ci-tools/minecraft-mavenizer-0.5.14.jar')
+        if (!tool.isFile()) throw new GradleException("Missing CI Mavenizer: " + tool)
+        project.extensions.getByName('fgtools').configure('mavenizer') { definition ->
+            definition.classpath.from(tool)
+        }
+        println 'Using checksum-verified Minecraft Mavenizer 0.5.14'
+    }
+}

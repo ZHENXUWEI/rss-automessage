@@ -21,6 +21,15 @@ jobs:
           distribution: 'microsoft'
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
+      - name: fetch and verify ForgeGradle's Minecraft Mavenizer
+        run: |
+          mkdir -p .gradle-agent/ci-tools .gradle-agent/init.d
+          tool=.gradle-agent/ci-tools/minecraft-mavenizer-0.5.14.jar
+          curl --fail --location --retry 4 --retry-all-errors --connect-timeout 15 --max-time 75 \
+            --user-agent "Gradle/9.7.1" --output "$tool" \
+            https://maven.minecraftforge.net/net/minecraftforge/minecraft-mavenizer/0.5.14/minecraft-mavenizer-0.5.14.jar
+          echo "e253e597b2d7c312a6bfea459fa503e79e09cbd1cc547a1ce628076fbc826142  $tool" | sha256sum --check
+          cp scripts/mavenizer.init.gradle .gradle-agent/init.d/
       - name: prepare YACL Reforged from pinned sources and the 26.4 port
         run: python3 scripts/prepare-yacl.py
       - name: build
