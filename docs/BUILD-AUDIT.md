@@ -1,15 +1,16 @@
-# Forge 26.3 build audit
+# Minecraft 26.4 · Forge
 
-Verified 2026-10-21 using Java 25, Gradle 9.7.1 and ForgeGradle 7.0.29.
+The exact 26.4 target uses Forge 67.0.8, Java 25, ForgeGradle 7.0.29, Gradle 9.7.1 and JarJar 0.2.3. Install the AutoMessage JAR on the client. It includes YACL Reforged 3.9.7+26.4-automessage.1, a local port of the upstream 26.3 sources, plus the nine upstream nested dependencies. The dependency stays separate inside the archive. Forge supplies MixinExtras. Both resource packs declare format 104.
 
-- Minecraft: 26.3; Forge: 66.0.13.
-- YACL Reforged 3.9.7+26.3 is embedded unchanged through Forge Jar-in-Jar. Players install one AutoMessage JAR.
-- Clean build passed 16 TXT library and 11 message list editor assertions.
-- Actual isolated Forge client passed 22 assertions: two packaged-code origin checks and 20 native config/YACL/TXT integration checks, without a standalone YACL on the launch classpath.
-- Binary: 1237193 bytes; SHA-256 `e76a7f5a689e6436ee600174010a7be0f15b53af2520cab56e3372d92c5e8a36`.
-- Embedded YACL binary before outer ZIP compression: 1182848 bytes; SHA-256 `08a9ae79c83906e832b7a63e115078756a469b85dec5c0bbf8c6b4d3862b9b4e`. Its original nine nested libraries, licenses and notices are retained.
-- Binary/source JARs contain the Forge metadata, matching resource pack metadata and both translations. No Fabric/NeoForge metadata, promotional image or QA mod is shipped. The release embeds exactly one YACL JAR and declares a metadata-only constraint for Forge's own MixinExtras 0.5.4.
-- Forge's MCP tooling adds annotations 24.0.1 to development dependencies. Runtime configurations exclude that standalone module because YACL already supplies annotations 26.0.2 through JarJar. Official vanilla and Forge installer runtime lists do not contain the MCP-added module.
-- Runtime checks exercise the real Forge config extension and YACL callbacks. They do not establish multiplayer delivery or visible HUD rendering inside a world.
+The packaged client probe verified both code origins and all three YACL tabs. The release contains no test entry point or promotional image. See [Forge build instructions](FORGE-BUILD.md) for the modified sources, notices and reproduction steps.
 
-See [Forge build instructions](FORGE-BUILD.md) for dependency source pins, preparation commands and licensing.
+## Final 26.4 verification
+
+The local Windows build passed 82 standalone checks (49 file and format, 11 editor, 22 delivery). Windows did not allow creation of symbolic links for seven additional conditional checks. The TXT reader also rejects Windows directory junctions. The isolated game client passed 37 checks. The probe checks switching and cancelling TXT imports, invalid configuration values, command round trips, quick import followed by clear, and file persistence. Only after verifying an unpublished integrated server with an in-memory connection does it enable the scheduler. It checks creative → spectator → creative and clears the queue before the survival command. The client then exits. Public multiplayer, live replies from a second account and visual HUD positioning were not assessed.
+
+## Defensive review
+
+- Delayed replies run on the client tick, with one pending reply per session. Identity, enablement and the configured reply are checked before delivery. The scheduler respects the client's chat and command permissions.
+- Queue snapshots are invalidated on replacement, clearing, logout or a connection change. Only a final type suffix has special meaning. Untagged slash entries are skipped to avoid public disclosure.
+- The selector and quick import reject invalid UTF-8, invalid message bodies, links and oversized inputs. A closed screen or superseded import cannot overwrite a newer selection. Exports are validated before atomic replacement.
+- The 2027-01-01 [OSV](https://osv.dev/) Maven version check included the Mojang manifest, loader and selected mod dependencies. The game lists `log4j-api:2.26.0`, affected by [CVE-2026-49844](https://logging.apache.org/security.html#CVE-2026-49844) when non-finite numbers are serialized by `MapMessage.asJson()`. AutoMessage does not use that API or ship a Log4j replacement. An advisory match on a game library does not establish an exploitable mod path. Public databases may omit mod artifacts, locally ported code or unreported issues.

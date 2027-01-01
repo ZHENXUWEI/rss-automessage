@@ -1,4 +1,8 @@
-# Forge 26.1–26.3 status
+# Forge 26.4
+
+The 26.4 edition uses Forge 67.0.8 and includes YACL Reforged 3.9.7+26.4-automessage.1. The port is distributed alongside its corresponding source and [build instructions](FORGE-BUILD.md). See [the 26.4 audit](BUILD-AUDIT.md) for isolated singleplayer checks.
+
+## Earlier Forge 26.1–26.3 releases
 
 Self-contained releases verified on 2026-10-21. All targets use AutoMessage 1.1.5, Java 25, Gradle 9.7.1, ForgeGradle 7.0.29 and JarJar 0.2.3. Players install only one AutoMessage JAR; YACL is included.
 

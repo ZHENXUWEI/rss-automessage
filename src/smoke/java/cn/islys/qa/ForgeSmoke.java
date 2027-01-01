@@ -7,6 +7,11 @@ import dev.isxander.yacl3.api.ButtonOption;
 import dev.isxander.yacl3.api.Option;
 import dev.isxander.yacl3.gui.YACLScreen;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraftforge.fml.ModList;
@@ -128,10 +133,89 @@ public final class ForgeSmoke {
                         "message snapshot persists on config reload");
                 String json = Files.readString(FMLPaths.CONFIGDIR.get().resolve("rss-automessage.json"));
                 check(json.contains("beta.txt") && json.contains("reloaded beta|msg"), "selected text saved to expected config path");
+                var config = AutoMessengerConfig.getInstance();
+                check(!new AutoMessengerConfig().enableScheduledMessages
+                        && new AutoMessengerConfig().scheduledMessageList.isEmpty(), "new profiles have no live sample commands");
+                config.replaceMessages(List.of("msg Alex a|b|cmd", "literal|cmd|msg"), "");
+                check(MessageImporter.exportToDefault(), "export to isolated legacy directory");
+                Path legacy = MessageImporter.getConfigDir().resolve("messages.txt");
+                check(cn.islys.util.TextFileLibrary.readFile(legacy).messages().equals(config.scheduledMessageList),
+                        "export re-import preserves private command and literal pipe");
+                config.replaceMessages(List.of("#comment|msg"), "");
+                check(!MessageImporter.exportToDefault() && Files.readString(legacy).contains("/msg Alex a|b"),
+                        "unsafe export keeps previous TXT");
+                config.sendIntervalMs = -1;
+                config.autoReplyCooldownMs = 0;
+                config.scheduledMessageList.add(null);
+                AutoMessengerConfig.save();
+                AutoMessengerConfig.load();
+                var loaded = AutoMessengerConfig.getInstance();
+                check(loaded.sendIntervalMs == 1000 && loaded.autoReplyCooldownMs == 500
+                        && loaded.scheduledMessageList.equals(List.of("#comment|msg")), "sanitize malformed settings");
+                open(cn.islys.config.ModConfigScreen.create(screen()));
+                pressByKey("config.auto-messenger.quick_import");
+                pressByKey("config.auto-messenger.clear_list");
+                busyScreen = screen();
+                closedTick = ticks;
+                step(6);
+            } else if (phase == 6) {
+                if (ticks - closedTick < 10 || !ForkJoinPool.commonPool().isQuiescent()) return;
+                var config = AutoMessengerConfig.getInstance();
+                check(screen() == busyScreen && config.scheduledMessageList.isEmpty() && config.selectedTextFile.isEmpty(),
+                        "quick import cannot overwrite clear or reopen its old settings");
+                pressByKey("config.auto-messenger.quick_import");
+                step(7);
+            } else if (phase == 7) {
+                if (screen() == busyScreen) return;
+                check(AutoMessengerConfig.getInstance().scheduledMessageList.equals(
+                        List.of("msg Alex a|b|cmd", "literal|cmd|msg")), "quick import applies the current request");
+                // Only send QA commands in a new, unpublished local world in this disposable profile.
+                Minecraft game = Minecraft.getInstance();
+                check(game.level == null && game.getConnection() == null, "no remote connection before world test");
+                step(8);
+                deadline = System.currentTimeMillis() + 180000;
+                game.createWorldOpenFlows().createFreshLevel("AutoMessageQA",
+                        new LevelSettings("AutoMessageQA", GameType.CREATIVE,
+                                LevelSettings.DifficultySettings.DEFAULT, true, WorldDataConfiguration.DEFAULT),
+                        new WorldOptions(264L, false, false), WorldPresets::createTestWorldDimensions, screen());
+            } else if (phase == 8) {
+                Minecraft game = Minecraft.getInstance();
+                if (game.player == null || game.level == null || screen() != null || overlay() != null) return;
+                var server = game.getSingleplayerServer();
+                check(server != null && !server.isPublished() && game.getConnection().getConnection().isMemoryConnection(),
+                        "disposable singleplayer world active");
+                check(game.player.gameMode() == GameType.CREATIVE, "initial creative mode");
+                var config = AutoMessengerConfig.getInstance();
+                config.enableScheduledMessages = true;
+                config.enableLoop = true;
+                config.sendIntervalMs = 1000;
+                config.replaceMessages(List.of("gamemode spectator|cmd"), "");
+                step(9);
+            } else if (phase == 9) {
+                Minecraft game = Minecraft.getInstance();
+                if (game.player == null || game.player.gameMode() != GameType.SPECTATOR) return;
+                check(true, "scheduled command reached integrated server");
+                var config = AutoMessengerConfig.getInstance();
+                config.replaceMessages(List.of("gamemode creative|cmd", "gamemode survival|cmd"), "");
+                step(10);
+            } else if (phase == 10) {
+                Minecraft game = Minecraft.getInstance();
+                if (game.player == null || game.player.gameMode() != GameType.CREATIVE) return;
+                check(true, "replacement batch sent its first command");
+                AutoMessengerConfig.getInstance().replaceMessages(List.of(), "");
+                closedTick = ticks;
+                step(11);
+            } else if (phase == 11) {
+                if (ticks - closedTick < 20) return;
+                Minecraft game = Minecraft.getInstance();
+                check(game.player != null && game.player.gameMode() == GameType.CREATIVE,
+                        "clear stopped the queued survival command");
+                AutoMessengerConfig.getInstance().enableScheduledMessages = false;
+                AutoMessengerConfig.save();
                 Files.writeString(FMLPaths.GAMEDIR.get().resolve("forge-smoke-result.json"),
                         "{\"passed\":true,\"checks\":" + checks + "}");
                 System.out.println("FORGE_SMOKE_PASS checks=" + checks);
-                phase = 6;
+                phase = 12;
                 Minecraft.getInstance().stop();
             }
         } catch (Throwable failure) {

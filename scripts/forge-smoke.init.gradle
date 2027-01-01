@@ -21,8 +21,14 @@ allprojects {
         directory.mkdirs()
         new File(directory, 'config').mkdirs()
         new File(directory, 'options.txt').setText('lang:zh_cn\nguiScale:2\nfullscreen:false\nrenderDistance:4\nsimulationDistance:5\nmaxFps:30\nsoundCategory_master:0.0\n', 'UTF-8')
-        new File(directory, 'config/rss-automessage.json').setText(
-                '{"enableScheduledMessages":false,"sendOnJoin":false,"enableAutoReply":false,"scheduledMessageList":[],"selectedTextFile":""}', 'UTF-8')
+        def config = [
+                enableScheduledMessages: false, sendOnJoin: false, enableLoop: false,
+                scheduledMessageList: [], selectedTextFile: '', currentMessageIndex: 0,
+                sendIntervalMs: 300000, randomSend: false,
+                enableAutoReply: false, autoReplyTriggers: [], autoReplyMessage: '', autoReplyCooldownMs: 3000,
+                showCountdown: true, showAllMessages: false
+        ]
+        new File(directory, 'config/rss-automessage.json').setText(groovy.json.JsonOutput.toJson(config), 'UTF-8')
         println 'Forge smoke game directory: ' + directory
         project.minecraft.runs.named('client') {
             with(smoke) {

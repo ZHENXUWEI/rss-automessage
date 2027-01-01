@@ -106,7 +106,15 @@ tasks.register('messageListEditorTest', JavaExec) {
     mainClass = 'cn.islys.config.MessageListEditorTest'
 }
 
+tasks.register('sendingTest', JavaExec) {
+    group = 'verification'
+    description = 'Checks delayed replies, cooldown, session changes and batch cancellation.'
+    classpath = sourceSets.txtTest.runtimeClasspath
+    mainClass = 'cn.islys.SendingTest'
+}
+
 tasks.named('check') {
+    dependsOn tasks.named('sendingTest')
     dependsOn tasks.named('txtLibraryTest'), tasks.named('messageListEditorTest')
 }
 

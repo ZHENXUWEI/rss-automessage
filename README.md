@@ -4,6 +4,15 @@
 # RS's AutoMessage
 此分支为 **Forge 26.4** 版（`forge-26.4`）。配置入口使用 Forge 原生 Mods 页面。
 
+## 26.4 使用提醒
+
+首次使用时，消息列表为空，定时发送与自动回复默认关闭。已有的有效配置沿用原设置。请先检查 TXT，只有在确认每一行都可以发送后再开启定时发送。以 `/` 开头的 TXT 内容会作为游戏指令执行。
+
+- 使用 UTF-8 编码，每个文件最多 8 MiB、10,000 条有效消息。每条正文最多 256 个 UTF-16 单元。读取失败会保留原列表。
+- 手动填写时使用 `内容|msg` 或 `指令|cmd`，正文中的 `|` 会保留。未标注的斜杠指令不会作为普通聊天发出。
+- 自动回复按玩家消息正文匹配。没有玩家身份的聊天不能触发回复指令。切服、关闭自动回复或修改回复设置会取消待发回复。
+- 导出时，如果原内容无法按 TXT 格式无损回读，模组会保留上次导出的文件。
+
 ## ✨ 功能特性
 
 - 🕐 **定时批量发送** - 按设定间隔一次性发送消息列表中的所有内容
@@ -153,6 +162,15 @@ A: 在配置界面关闭 "启用定时发送" 即可，不需要重启游戏。
 
 # RS's AutoMessage
 This branch targets **Forge 26.4** (`forge-26.4`). Open settings from the native Forge Mods screen.
+
+## Using 26.4
+
+New profiles start with an empty list and both sending features disabled. Existing valid settings remain in effect. Review files before enabling scheduled delivery. TXT lines beginning with `/` run as game commands.
+
+- UTF-8 TXT files can contain up to 10,000 messages and 8 MiB of data. Each message or command body is limited to 256 UTF-16 units. Failed imports preserve the active list.
+- Use `text|msg` or `command|cmd` for manual entries. Internal pipes are preserved. Untagged slash commands are skipped.
+- Replies match player message bodies. Unidentified chat cannot trigger reply commands. Changing servers or disabling replies cancels pending replies.
+- An export that would change the messages on re-import leaves the previous file intact.
 
 ## ✨ Features
 

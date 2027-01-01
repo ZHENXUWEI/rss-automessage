@@ -42,7 +42,7 @@ CI checks the dependency hashes, nested contents, licenses, modification notice 
 .\gradlew.bat --gradle-user-home .gradle-agent --init-script scripts/forge-smoke.init.gradle runSmokeClient --no-daemon --console=plain
 ```
 
-The optional init script creates a separate QA mod and a fresh `run/qa-forge-*` profile, with scheduled messages and replies disabled. It loads the actual release JAR while excluding the standalone YACL dependency and main development output. Two origin checks establish that AutoMessage and YACL load from packaged JARs. Two more exercise the 26.4 tab groups and button labels alongside 20 configuration and TXT checks. Success prints `FORGE_SMOKE_PASS checks=24` and writes `forge-smoke-result.json` in that profile. It then closes its own client. QA classes and metadata are excluded from release archives.
+The optional init script creates a separate QA mod and a fresh `run/qa-forge-*` profile, with scheduled messages and replies initially disabled. It loads the actual release JAR while excluding the standalone YACL dependency and main development output. Two origin checks establish that AutoMessage and YACL load from packaged JARs. Two more exercise the 26.4 tab groups and button labels alongside 27 configuration and TXT checks and 6 singleplayer checks. Success prints `FORGE_SMOKE_PASS checks=37` and writes `forge-smoke-result.json` in that profile. It then closes its own client. QA classes and metadata are excluded from release archives.
 
 To reuse an already complete Minecraft asset cache for a local probe, set `AUTOMESSAGE_ASSETS` to its absolute path. Without this optional environment variable, the official launcher handles asset downloads normally.
 
