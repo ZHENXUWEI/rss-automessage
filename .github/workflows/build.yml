@@ -23,23 +23,8 @@ jobs:
         run: chmod +x ./gradlew
       - name: fetch and verify ForgeGradle tools
         run: |
-          mkdir -p .gradle-agent/ci-tools .gradle-agent/init.d
-          fetch_tool() {
-            local path="$1" destination="$2" digest="$3"
-            mkdir -p "$(dirname "$destination")"
-            curl --fail --location --silent --show-error --retry 4 --retry-all-errors \
-              --connect-timeout 15 --max-time 75 --user-agent "Gradle/9.7.1" \
-              --output "$destination" "https://maven.minecraftforge.net/net/minecraftforge/$path"
-            echo "$digest  $destination" | sha256sum --check
-          }
-          fetch_tool minecraft-mavenizer/0.5.14/minecraft-mavenizer-0.5.14.jar \
-            .gradle-agent/ci-tools/minecraft-mavenizer-0.5.14.jar \
-            e253e597b2d7c312a6bfea459fa503e79e09cbd1cc547a1ce628076fbc826142
-          # Mavenizer 0.5.14 uses a separate cache and times out before Gradle can retry.
-          merge=mergetool-api/1.0/mergetool-api-1.0.jar
-          fetch_tool "$merge" \
-            ".gradle-agent/caches/minecraftforge/forgegradle/mavenizer/caches/maven/forge/net/minecraftforge/$merge" \
-            100f0c4d658b9dd73600ce4bb9c75657e0651f0f0f5e0b2f977f85d8f495350b
+          python3 scripts/prefetch-mavenizer.py
+          mkdir -p .gradle-agent/init.d
           cp scripts/mavenizer.init.gradle .gradle-agent/init.d/
       - name: prepare YACL Reforged from pinned sources and the 26.4 port
         run: bash scripts/retry-downloads.sh python3 scripts/prepare-yacl.py
