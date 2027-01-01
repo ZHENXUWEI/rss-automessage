@@ -2,7 +2,7 @@
 # **中文版**
 
 # RS's AutoMessage
-此分支为 **NeoForge 26.3** 版（`neofor-26.3`）。配置入口使用 NeoForge 原生 Mods 页面，无需 Fabric API 或 Mod Menu。
+此分支（`neofor-26.4`）仅支持 **Minecraft 26.4**，使用 NeoForge 测试版。配置入口使用 NeoForge 原生 Mods 页面，无需 Fabric API 或 Mod Menu。
 
 ## ✨ 功能特性
 
@@ -13,30 +13,29 @@
 - ⚙️ **可视化配置** - NeoForge Mods + YACL 配置界面，无需编辑配置文件
 - 🌍 **多语言支持** - 支持简体中文与英文
 
-
 ---
 
 ## 📋 前置需求
 
 | 依赖项 | 版本要求 | 下载链接 |
 |--------|---------|---------|
-| **NeoForge** | 26.3.0.90（Minecraft 26.3 / Java 25） | [Download](https://neoforged.net/) |
-| **YACL NeoForge** | 3.9.7+26.3-neoforge | [Download](https://modrinth.com/mod/yacl/versions) |
+| **NeoForge** | 26.4.0.34-beta（Minecraft 26.4 / Java 25） | [Download](https://neoforged.net/) |
+| **YACL NeoForge** | 3.9.12+26.4-neoforge | [Download](https://modrinth.com/mod/yacl/version/RtfTksv4) |
 
 ---
 
 ## 📥 安装说明
 
-1. 安装 Minecraft 26.3、Java 25、NeoForge 26.3.0.90 和对应的 YACL NeoForge 版本
+1. 安装 Minecraft 26.4、Java 25 和 NeoForge 26.4.0.34-beta，再下载上表中的 YACL NeoForge 版本
 2. 下载本模组 `.jar` 文件
-3. 将文件放入 `.minecraft/mods/` 文件夹
+3. 将本模组和 YACL 两个 JAR 文件放入当前游戏实例的 `mods/` 文件夹
 4. 启动游戏，在 **Mods** 菜单中确认加载成功
 
 ---
 
 ## 🚀 使用指南
 
-### TXT 文本选择（Minecraft 26.3）
+### TXT 文本选择（Minecraft 26.4）
 
 首次启动会在**当前游戏实例根目录**创建空文件夹 `rss-automessage/`（与 `mods/`、`config/` 同级；启用版本隔离时位于该版本的游戏目录）。
 
@@ -60,16 +59,12 @@ TXT 每行一条消息；`/` 开头表示指令，`#` 或 `//` 开头表示注�
 
 安装并进入游戏后，按 `Esc` → **Mods** → 找到 **RS's AutoMessage** → **配置** 即可打开设置界面。
 
-![配置界面主菜单](./docs/images/config_main.png)
-
 ### 1. 定时发送设置
 
 #### 启用功能
 - **启用定时发送** - 开启自动发送功能
 - **进入服务器时发送** - 加入服务器立即执行一次发送
 - **发送间隔** - 设置循环间隔（毫秒，1000ms = 1秒）
-
-![定时发送设置](./docs/images/scheduled_settings.png)
 
 #### 编辑消息列表
 在 **定时发送列表** 中添加消息，支持两种格式：
@@ -81,8 +76,6 @@ TXT 每行一条消息；`/` 开头表示指令，`#` 或 `//` 开头表示注�
 
 **发送逻辑**：当间隔到达时，模组会**一次性顺序发送**列表中的所有内容，每条间隔 150ms 避免卡顿。
 
-![消息列表示例](./docs/images/message_list.png)
-
 ### 2. 自动回复设置
 
 #### 配置触发器
@@ -91,16 +84,11 @@ TXT 每行一条消息；`/` 开头表示指令，`#` 或 `//` 开头表示注�
 - **回复消息内容** - 设置回复内容（支持指令，以 `/` 开头）
 - **回复冷却** - 防止刷屏的最小间隔（毫秒）
 
-![自动回复设置](./docs/images/autoreply_settings.png)
-
 **工作原理**：当收到聊天消息包含**任一**关键词时（不区分大小写），自动发送回复消息。
 
 ### 3. 倒计时显示
 
-启用 **显示倒计时** 后，屏幕左下角会显示下次发送的剩余时间：
-
-
-&gt; **提示**：修改显示设置后需要重启游戏生效。
+保存 **显示倒计时** 设置后，屏幕左下角会显示下次发送的剩余时间。
 
 ---
 
@@ -150,18 +138,17 @@ A: 在配置界面关闭 "启用定时发送" 即可，不需要重启游戏。
 ---
 <p align="center">
   Made with ❤️ by <b>Real_SShwer</b><br>
-  <a href="https://github.com/yourusername/rss-automessage">GitHub</a> • 
-  <a href="https://github.com/yourusername/rss-automessage/issues">问题反馈</a> • 
-  <a href="https://github.com/yourusername/rss-automessage/releases">下载 Releases</a>
+  <a href="https://github.com/ZHENXUWEI/rss-automessage">GitHub</a> •
+  <a href="https://github.com/ZHENXUWEI/rss-automessage/issues">问题反馈</a> •
+  <a href="https://github.com/ZHENXUWEI/rss-automessage/releases">下载 Releases</a>
 </p>
-
 
 ---
 <br>
 # English
 
 # RS's AutoMessage
-This branch targets **NeoForge 26.3** (`neofor-26.3`). Open settings from the native NeoForge Mods screen.
+The `neofor-26.4` branch targets **Minecraft 26.4** exactly and uses a beta release of NeoForge. Open settings from the native NeoForge Mods screen.
 
 ## ✨ Features
 
@@ -178,23 +165,23 @@ This branch targets **NeoForge 26.3** (`neofor-26.3`). Open settings from the na
 
 | Dependency | Version | Download |
 |------------|---------|----------|
-| **NeoForge** | 26.3.0.90 (Minecraft 26.3 / Java 25) | [Download](https://neoforged.net/) |
-| **YACL NeoForge** | 3.9.7+26.3-neoforge | [Download](https://modrinth.com/mod/yacl/versions) |
+| **NeoForge** | 26.4.0.34-beta (Minecraft 26.4 / Java 25) | [Download](https://neoforged.net/) |
+| **YACL NeoForge** | 3.9.12+26.4-neoforge | [Download](https://modrinth.com/mod/yacl/version/RtfTksv4) |
 
 ---
 
 ## 📥 Installation
 
-1. Install Minecraft 26.3, Java 25, NeoForge 26.3.0.90 and the matching YACL NeoForge version
+1. Install Minecraft 26.4, Java 25 and NeoForge 26.4.0.34-beta. Download the YACL NeoForge version linked above.
 2. Download the mod `.jar` file
-3. Place the file into your `.minecraft/mods/` folder
+3. Place both the AutoMessage and YACL JARs into the game instance’s `mods/` folder.
 4. Launch the game and verify the mod is loaded in the **Mods** menu
 
 ---
 
 ## 🚀 Usage Guide
 
-### TXT Text Selection (Minecraft 26.3)
+### TXT Text Selection (Minecraft 26.4)
 
 On first launch the mod creates an **empty** `rss-automessage/` folder beside `mods/` and `config/` in the current game instance. For isolated launcher profiles, use that profile's game directory.
 
@@ -206,16 +193,12 @@ A successful switch replaces the message list, stops the old queue and resets th
 
 After installation, press `Esc` → **Mods** → find **RS's AutoMessage** → **Configure** to open the settings interface.
 
-![Main Config Screen](./docs/images/config_main.png)
-
 ### 1. Scheduled Messages Settings
 
 #### Enable Features
 - **Enable Scheduled Messages** - Turns on automatic message sending
 - **Send on Join** - Execute a send immediately upon joining a server
 - **Send Interval** - Set the loop interval (milliseconds, 1000ms = 1 second)
-
-![Scheduled Settings](./docs/images/scheduled_settings.png)
 
 #### Edit Message List
 Add messages in the **Scheduled Message List**. Two formats are supported:
@@ -227,8 +210,6 @@ Add messages in the **Scheduled Message List**. Two formats are supported:
 
 **Sending Logic**: When the interval is reached, the mod will send **all items in the list sequentially**, with a 150ms delay between each to prevent lag.
 
-![Message List Example](./docs/images/message_list.png)
-
 ### 2. Auto Reply Settings
 
 #### Configure Triggers
@@ -237,15 +218,11 @@ Add messages in the **Scheduled Message List**. Two formats are supported:
 - **Reply Message** - Set the reply content (supports commands starting with `/`)
 - **Reply Cooldown** - Minimum interval between replies to prevent spam (milliseconds)
 
-![Auto Reply Settings](./docs/images/autoreply_settings.png)
-
 **How it Works**: When a chat message containing **any** of the keywords is received (case-insensitive), the reply message is automatically sent.
 
 ### 3. Countdown Display
 
-Enable **Show Countdown** to display the remaining time until the next send in the bottom-left corner of the screen:
-
-> **Note**: Display settings require a game restart to take effect.
+Enable **Show Countdown** and save your settings to see the remaining time until the next send in the bottom-left corner of the screen.
 
 ---
 
@@ -296,8 +273,8 @@ A: Turn off "Enable Scheduled Messages" in the configuration interface. No game 
 
 <p align="center">
   Made with ❤️ by <b>Real_SShwer</b><br>
-  <a href="https://github.com/yourusername/rss-automessage">GitHub</a> • 
-  <a href="https://github.com/yourusername/rss-automessage/issues">Issues</a> • 
-  <a href="https://github.com/yourusername/rss-automessage/releases">Releases</a>
+  <a href="https://github.com/ZHENXUWEI/rss-automessage">GitHub</a> •
+  <a href="https://github.com/ZHENXUWEI/rss-automessage/issues">Issues</a> •
+  <a href="https://github.com/ZHENXUWEI/rss-automessage/releases">Releases</a>
 </p>
 

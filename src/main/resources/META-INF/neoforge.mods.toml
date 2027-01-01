@@ -7,7 +7,7 @@ version="${version}"
 displayName="RS's AutoMessage"
 displayURL="https://github.com/ZHENXUWEI/rss-automessage"
 authors="Real_SShwer"
-logoFile="assets/rss-automessage/icon.png"
+iconFile="assets/rss-automessage/icon.png"
 description="自动定时发送消息和自动回复模组，支持 YACL TXT 文本选择。"
 
 [[dependencies.rss_automessage]]

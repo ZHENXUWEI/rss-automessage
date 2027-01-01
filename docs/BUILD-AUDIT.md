@@ -1,34 +1,37 @@
-# NeoForge build audit — 2026-10-21
+# Minecraft 26.4 build and client checks
 
-| Component | Pinned version |
+| Component | Version |
 |---|---|
-| Git branch | neofor-26.3 |
-| Minecraft | exactly 26.3 |
+| Git branch | `neofor-26.4` |
+| Minecraft | 26.4 exactly |
 | Java | 25 |
-| NeoForge | 26.3.0.90 |
-| YACL | dev.isxander:yet-another-config-lib:3.9.7+26.3-neoforge |
+| NeoForge | [26.4.0.34-beta](https://github.com/NeoForgeMDKs/MDK-26.4-ModDevGradle/blob/main/gradle.properties) |
+| YACL | [3.9.12+26.4-neoforge](https://modrinth.com/mod/yacl/version/RtfTksv4) |
 | ModDevGradle / Gradle | 2.0.148 / 9.2.1 |
-| Mod version / NeoForge registration ID | 1.1.5 / rss_automessage |
+| Mod version / registration ID | 1.1.5 / `rss_automessage` |
 
-This build uses the stable official Minecraft 26.3 MDK loader pin and targets Minecraft 26.3 exactly. Existing resource namespace, TXT directory and config file remain rss-automessage. Use the native NeoForge Mods configuration button and install the matching NeoForge YACL JAR separately.
+The NeoForge version follows the official MDK for the original Minecraft 26.4 release. This branch requires the matching external YACL NeoForge JAR. The resource namespace, TXT directory and configuration filename continue to use `rss-automessage`.
 
-## Verification
+## Changes for 26.4
 
-Clean Gradle build passed using JDK 25, including 16 TXT-library and 11 message-editor checks. Actual isolated client startup passed with 20 integration checks: native Mods configuration factory, YACL settings and TXT selector, initial empty directory, message/command import, switching, explicit reload, empty-file protection, leaving during an async read, rebuilt-settings save and filename/message persistence after config reload. Automatic sending/replies were disabled in the isolated profile. World/server chat, scheduled delivery and in-world HUD rendering have not been manually tested.
+The countdown now registers below chat using [RegisterHudLayersEvent](https://github.com/neoforged/NeoForge/blob/26.4.x/src/client/java/net/neoforged/neoforge/client/event/RegisterHudLayersEvent.java) and `VanillaHudLayers.CHAT`. Its [HudLayer renderer](https://github.com/neoforged/NeoForge/blob/26.4.x/src/client/java/net/neoforged/neoforge/client/gui/HudLayer.java) takes a single `GuiGraphicsExtractor`. The test client uses the 26.4 `Minecraft.gui` screen and overlay methods directly.
 
-Run the optional integration probe with `./gradlew --init-script scripts/neoforge-smoke.init.gradle runClient` (Java 25). It creates a new isolated run/qa-neofor-* directory, prints NEOFORGE_SMOKE_PASS checks=20 and writes neo-smoke-result.json there, then closes its own client. The probe source set is only added by this script; it is excluded from release binary/source archives and ordinary CI builds.
+## Reproducing the checks
 
-Binary JAR: 114497 bytes; SHA256 2627fd73a9488a9b0fad61f22168f4688867e85b62462a09adb7b8ea54d474b0. Both binary/source archives were inspected. NeoForge TOML and Java major 69 are correct; no Fabric metadata/API references, Mod Menu entry point, QA/test classes, nested third-party JARs or promotional image. Original icon720-450.png remains on disk. Packaged Chinese metadata was compared against UTF-8 source and matched.
+Run these commands with JDK 25 at the project root. On Windows, use `gradlew.bat` in place of `./gradlew`.
 
-A local-only download bridge was needed because this machine intermittently resolves the NeoForge Maven host incorrectly. It downloaded unmodified bytes over certificate-validated official HTTPS; release build files retain the official HTTPS repositories. This workaround is outside version control.
+```sh
+./gradlew clean build
+./gradlew --init-script scripts/neoforge-smoke.init.gradle build neoSmokeClasses
+./gradlew --init-script scripts/neoforge-smoke.init.gradle runClient
+```
 
-## Primary references
+The first command builds the mod and runs the TXT library and message editor checks. The second command is the CI build, which also compiles the integration probe. The third starts a Minecraft client in a new `run/qa-neofor-26.4-*` directory. It requires a graphical session. The profile disables scheduled messages, automatic replies and sending on join.
 
-- [Official 26.3 MDK](https://github.com/NeoForgeMDKs/MDK-26.3-ModDevGradle)
-- [NeoForge client events](https://github.com/neoforged/NeoForge/tree/26.3.x/src/client/java/net/neoforged/neoforge/client/event)
-- [NeoForge config screen extension](https://github.com/neoforged/NeoForge/blob/26.3.x/src/client/java/net/neoforged/neoforge/client/gui/IConfigScreenFactory.java)
-- [YACL author Maven](https://maven.isxander.dev/releases/dev/isxander/yet-another-config-lib/3.9.7+26.3-neoforge/)
+The probe checks HUD registration, the native Mods configuration factory, YACL settings, TXT selection and reload, empty-file protection, cancellation, countdown reset and persistence. On success it writes `neo-smoke-result.json`, prints `NEOFORGE_SMOKE_PASS` and closes the client. The probe does not exercise actual in-world HUD drawing, server chat or scheduled delivery.
 
-The YACL dependency is constrained to the exact verified Minecraft/NeoForge variant. This prevents accidentally accepting another Minecraft variant when upstream dependency-table metadata is malformed. Screen, toast, chat and hidden-HUD access use the 26.3 Minecraft.gui structure. The smoke probe waits for async read-pool quiescence before checking cancellation.
+## Port verification
 
-Minecraft 26.3 opens the TXT directory through Blaze3D.openPath(Path), matching its vanilla resource-pack screen after the SDL transition. Actual startup used the SDL Windows backend. The unmodified author YACL 3.9.7+26.3-neoforge JAR passed all 20 integration checks. Its published dependency TOML has a quoted dotted root key and a stale 26.2 range; FML does not read that malformed dependency table. This mod declares its own Minecraft/NeoForge requirements and pins the exact matching YACL variant; no third-party JAR was patched.
+The initial 26.4 port passed a clean Java 25 build, the TXT and editor tests, and 21 checks in a separate Minecraft client. The binary and source JARs exclude the test mod. The binary contains Java 25 bytecode and declares the exact Minecraft and YACL versions shown above.
+
+The Mods screen reads the mod's square icon from `iconFile`. NeoForge still reports a deprecated `logoFile` field in the external YACL release. That warning did not interfere with startup or the configuration screens. The unmodified YACL JAR's SHA-512 matched the Modrinth release.

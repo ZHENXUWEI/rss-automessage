@@ -7,13 +7,17 @@ import dev.isxander.yacl3.api.ButtonOption;
 import dev.isxander.yacl3.api.Option;
 import dev.isxander.yacl3.gui.YACLScreen;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Overlay;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
 
@@ -33,8 +37,15 @@ public final class NeoForgeSmoke {
     private long deadline = System.currentTimeMillis() + 180000;
     private Screen busyScreen;
     private boolean readPoolDrained;
+    private boolean countdownRegistered;
 
-    public NeoForgeSmoke() {
+    public NeoForgeSmoke(IEventBus modBus) {
+        // This probe loads after the mod. An unknown HUD layer makes wrapLayer fail.
+        modBus.addListener(RegisterHudLayersEvent.class, event ->
+                event.wrapLayer(Identifier.fromNamespaceAndPath("rss-automessage", "countdown"), layer -> {
+                    countdownRegistered = true;
+                    return layer;
+                }));
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, this::tick);
     }
 
@@ -45,6 +56,7 @@ public final class NeoForgeSmoke {
             if (phase == 0) {
                 if (ticks < 20 || screen() == null || overlay() != null) return;
                 check(RSsAutoMessageClient.getInstance() != null, "client-only entry point initialized");
+                check(countdownRegistered, "countdown registered with the NeoForge HUD");
                 Path directory = MessageImporter.getTextLibrary().directory();
                 check(Files.isDirectory(directory), "TXT directory created");
                 check(MessageImporter.getTextLibrary().listFiles().isEmpty(), "TXT directory initially empty");
@@ -159,27 +171,12 @@ public final class NeoForgeSmoke {
         button.action().accept(current, button);
     }
     private Screen screen() {
-        Minecraft client = Minecraft.getInstance();
-        try { return (Screen) Minecraft.class.getField("screen").get(client); }
-        catch (NoSuchFieldException ignored) {
-            try { return (Screen) client.gui.getClass().getMethod("screen").invoke(client.gui); }
-            catch (ReflectiveOperationException error) { throw new RuntimeException(error); }
-        } catch (ReflectiveOperationException error) { throw new RuntimeException(error); }
+        return Minecraft.getInstance().gui.screen();
     }
-    private Object overlay() {
-        Minecraft client = Minecraft.getInstance();
-        try { return Minecraft.class.getMethod("getOverlay").invoke(client); }
-        catch (NoSuchMethodException ignored) {
-            try { return client.gui.getClass().getMethod("overlay").invoke(client.gui); }
-            catch (ReflectiveOperationException error) { throw new RuntimeException(error); }
-        } catch (ReflectiveOperationException error) { throw new RuntimeException(error); }
+    private Overlay overlay() {
+        return Minecraft.getInstance().gui.overlay();
     }
     private void open(Screen screen) {
-        Minecraft client = Minecraft.getInstance();
-        try { Minecraft.class.getMethod("setScreen", Screen.class).invoke(client, screen); }
-        catch (NoSuchMethodException ignored) {
-            try { client.gui.getClass().getMethod("setScreen", Screen.class).invoke(client.gui, screen); }
-            catch (ReflectiveOperationException error) { throw new RuntimeException(error); }
-        } catch (ReflectiveOperationException error) { throw new RuntimeException(error); }
+        Minecraft.getInstance().gui.setScreen(screen);
     }
 }

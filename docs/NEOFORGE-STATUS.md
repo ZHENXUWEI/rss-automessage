@@ -1,4 +1,8 @@
-# NeoForge editions — 2026-10-21
+# NeoForge editions
+
+The `neofor-26.4` branch targets Minecraft 26.4 with Java 25, NeoForge 26.4.0.34-beta and YACL 3.9.12+26.4-neoforge. See the [26.4 build and client checks](BUILD-AUDIT.md) for dependencies and verification instructions.
+
+## Earlier releases — 2026-10-21
 
 Mod 1.1.5 is available in three native NeoForge branches. All three code branches were pushed to GitHub and their remote commit IDs were read back and matched. The existing Fabric branches are unchanged.
 
@@ -18,4 +22,4 @@ Configuration uses NeoForge's Mods screen. The native registration ID is rss_aut
 
 The 26.2 port adopts Minecraft.gui screen/toast/HUD access; the 26.3 port additionally opens directories with Blaze3D.openPath(Path). The original YACL 26.3 JAR was used unchanged and successfully loaded with the SDL Windows backend. Although its upstream dependency table/range is malformed, this mod supplies its own correct Minecraft/NeoForge bounds and exact YACL variant requirement.
 
-The sibling publish/1.1.5 directory contains the three neoforge-named release JARs. [NEOFORGE-BUILD.csv](NEOFORGE-BUILD.csv) records their verified sizes, hashes, dependencies and code commits. [BUILD-AUDIT.md](BUILD-AUDIT.md) records this branch's validation. SHA256 values describe the verified local artifacts; they are not a claim of byte-identical builds across different OS/line-ending configurations.
+The sibling publish/1.1.5 directory contains the three neoforge-named release JARs. [NEOFORGE-BUILD.csv](NEOFORGE-BUILD.csv) records their verified sizes, hashes, dependencies and code commits. SHA256 values describe the verified local artifacts; they are not a claim of byte-identical builds across different OS/line-ending configurations.

@@ -21,8 +21,8 @@ jobs:
           distribution: 'microsoft'
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
-      - name: build
-        run: ./gradlew build
+      - name: build and compile the NeoForge 26.4 client probe
+        run: ./gradlew --init-script scripts/neoforge-smoke.init.gradle build neoSmokeClasses
       - name: capture build artifacts
         uses: actions/upload-artifact@v4
         with:

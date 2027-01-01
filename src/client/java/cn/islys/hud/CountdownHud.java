@@ -1,9 +1,8 @@
 package cn.islys.hud;
 
 import cn.islys.config.AutoMessengerConfig;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
-import net.minecraft.client.DeltaTracker;
+import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -16,12 +15,10 @@ public class CountdownHud {
     private static final int COLOR_WARNING = 0xFFFFAA00;
     private static final int COLOR_URGENT = 0xFFFF0000;
 
-    // 原版聊天 HUD 元素的 ID
     private static final Identifier COUNTDOWN_HUD_ID = Identifier.fromNamespaceAndPath("rss-automessage", "countdown");
 
-    public void register(RegisterGuiLayersEvent event) {
-        event.registerBelow(VanillaGuiLayers.CHAT, COUNTDOWN_HUD_ID,
-                (GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) -> render(graphics));
+    public void register(RegisterHudLayersEvent event) {
+        event.registerBelow(VanillaHudLayers.CHAT, COUNTDOWN_HUD_ID, this::render);
     }
 
     public void updateCountdown(int ms) {
