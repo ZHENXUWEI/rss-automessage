@@ -26,7 +26,7 @@ jobs:
           python3 scripts/prefetch-mavenizer.py
           mkdir -p .gradle-agent/init.d
           cp scripts/mavenizer.init.gradle .gradle-agent/init.d/
-      - name: prepare YACL Reforged from pinned sources and the 26.4 port
+      - name: prepare YACL Reforged from pinned sources and the 26.4 + 26.4.1 port
         run: bash scripts/retry-downloads.sh python3 scripts/prepare-yacl.py
       - name: build
         run: bash scripts/retry-downloads.sh ./gradlew --gradle-user-home .gradle-agent build
@@ -41,5 +41,5 @@ jobs:
             build/libs/
             .gradle-agent/yacl-repository/dev/svyaton/yacl-reforged/**/*-sources.jar
             .gradle-agent/yacl-repository/dev/svyaton/yacl-reforged/**/provenance.json
-            .gradle-agent/yacl-source/26.4/upstream.zip
-            .gradle-agent/yacl-source/26.4/ported-sources.zip
+            .gradle-agent/yacl-source/26.4-automessage.2/upstream.zip
+            .gradle-agent/yacl-source/26.4-automessage.2/ported-sources.zip

@@ -1,12 +1,19 @@
-# Minecraft 26.4 · Forge
+# Minecraft 26.4 and 26.4.1 · Forge
 
-The exact 26.4 target uses Forge 67.0.8, Java 25, ForgeGradle 7.0.29, Gradle 9.7.1 and JarJar 0.2.3. Install the AutoMessage JAR on the client. It includes YACL Reforged 3.9.7+26.4-automessage.1, a local port of the upstream 26.3 sources, plus the nine upstream nested dependencies. The dependency stays separate inside the archive. Forge supplies MixinExtras. Both resource packs declare format 104.
+Both versions use a single artifact compiled against Minecraft 26.4 and Forge 67.0.8 with Java 25, ForgeGradle 7.0.29, Gradle 9.7.1 and JarJar 0.2.3. Install the AutoMessage JAR on the client. It includes YACL Reforged 3.9.7+26.4-automessage.2, a local port of the upstream 26.3 sources, plus the nine upstream nested dependencies. The dependency stays separate inside the archive. Forge supplies MixinExtras. Both resource packs declare format 104.
 
 The packaged client probe verified both code origins and all three YACL tabs. The release contains no test entry point or promotional image. See [Forge build instructions](FORGE-BUILD.md) for the modified sources, notices and reproduction steps.
 
-## Final 26.4 verification
+## Verification on both versions
 
-The local Windows build passed 82 standalone checks (49 file and format, 11 editor, 22 delivery). Windows did not allow creation of symbolic links for seven additional conditional checks. The TXT reader also rejects Windows directory junctions. The isolated game client passed 37 checks. The probe checks switching and cancelling TXT imports, invalid configuration values, command round trips, quick import followed by clear, and file persistence. Only after verifying an unpublished integrated server with an in-memory connection does it enable the scheduler. It checks creative → spectator → creative and clears the queue before the survival command. The client then exits. Public multiplayer, live replies from a second account and visual HUD positioning were not assessed.
+| Minecraft | Forge | Isolated client checks |
+| --- | --- | --- |
+| 26.4 | 67.0.8 | 39 passed |
+| 26.4.1 | 68.0.4 | 39 passed |
+
+Both runs loaded the same unmodified release JAR. The QA mod compares the running Minecraft and Forge versions to the requested profile. The release and nested YACL use the exact Maven version union `[26.4],[26.4.1]`. The archive verifier checks both declarations and the embedded library hash.
+
+The local Windows build passed 82 standalone checks (49 file and format, 11 editor, 22 delivery). Windows did not allow creation of symbolic links for seven additional conditional checks. The TXT reader also rejects Windows directory junctions. The probe checks switching and cancelling TXT imports, invalid configuration values, command round trips, quick import followed by clear, and file persistence. Only after verifying an unpublished integrated server with an in-memory connection does it enable the scheduler. It checks creative → spectator → creative and clears the queue before the survival command. The client then exits. Public multiplayer, live replies from a second account and visual HUD positioning were not assessed.
 
 ## Defensive review
 

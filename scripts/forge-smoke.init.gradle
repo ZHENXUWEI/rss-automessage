@@ -2,16 +2,19 @@
 // A separate dev mod, excluded from normal builds and release archives.
 allprojects {
     afterEvaluate { project ->
+        // A supplied release is used as-is for both compilation of the QA probe and launch.
+        def supplied = project.findProperty('smokeJar')
+        def release = supplied ? project.file(supplied) : project.tasks.named('jarJar').flatMap { it.archiveFile }
+        if (supplied && !release.isFile()) throw new GradleException("Missing release JAR: " + release)
         def smoke = project.sourceSets.create('smoke') {
             java.srcDirs = [project.file('src/smoke/java')]
             resources.srcDirs = [project.file('src/smoke/resources')]
-            compileClasspath += project.sourceSets.main.output + project.sourceSets.main.compileClasspath
+            compileClasspath += project.files(release, project.configurations.compileClasspath)
         }
         project.configurations.smokeImplementation.extendsFrom(project.configurations.implementation)
         project.configurations.smokeRuntimeOnly.extendsFrom(project.configurations.runtimeOnly)
         project.configurations.smokeAnnotationProcessor.extendsFrom(project.configurations.annotationProcessor)
-        def release = project.tasks.named('jarJar')
-        smoke.runtimeClasspath = project.files(smoke.output, release.flatMap { it.archiveFile },
+        smoke.runtimeClasspath = project.files(smoke.output, release,
                 project.configurations.runtimeClasspath.filter {
                     it.name != 'yacl-reforged-' + project.yacl_version + '.jar'
                 })
@@ -33,6 +36,8 @@ allprojects {
         project.minecraft.runs.named('client') {
             with(smoke) {
                 workingDir = directory
+                systemProperty 'automessage.qa.minecraft', project.minecraft_version
+                systemProperty 'automessage.qa.forge', project.forge_version
                 def assets = System.getenv('AUTOMESSAGE_ASSETS')
                 if (assets) {
                     systemProperty 'net.minecraftforge.launcher.skip.assets', 'true'

@@ -1,4 +1,4 @@
-"""Rebuildable Minecraft 26.4 port of the verified 26.3 YACL Reforged source."""
+"""Rebuildable Minecraft 26.4 and 26.4.1 port of the verified 26.3 YACL Reforged source."""
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 
@@ -6,10 +6,10 @@ NOTICE = """
 
 ## 2027-01-01 — RS's AutoMessage
 
-This local 3.9.7+26.4-automessage.1 build adapts SvyatON's F-3.9.7+26.3
+This local 3.9.7+26.4-automessage.2 build adapts SvyatON's F-3.9.7+26.3
 snapshot 58029c60749548115e8a1006b4f30eba195989a6 for Forge 67.0.8.
 This port updates the build profile, resource metadata, GUI rendering,
-tab groups, codec type bounds and narration callbacks for Minecraft 26.4.
+tab groups, codec type bounds and narration callbacks for Minecraft 26.4 and 26.4.1.
 The following files were changed under LGPL-3.0-or-later.
 
 """
@@ -34,7 +34,8 @@ def port_26_4(archive, output):
 
     files["versions/26.4-forge/gradle.properties"] = files.pop("versions/26.3-forge/gradle.properties")
     edit("versions/26.4-forge/gradle.properties", ("26.3", "26.4"), ("66.0.4", "67.0.8"),
-         ("[66,)", "[67,)"), ("artifact.minecraft=26.4", "artifact.minecraft=26.4-automessage.1"))
+         ("meta.mcDep=[26.4]", "meta.mcDep=[26.4],[26.4.1]"),
+         ("[66,)", "[67,)"), ("artifact.minecraft=26.4", "artifact.minecraft=26.4-automessage.2"))
     edit("versions/current", ("26.3-forge", "26.4-forge"))
     edit("src/main/resources/pack.mcmeta", ('"pack_format": 14', '"min_format": 104, "max_format": 104'))
     edit("gradle.properties", ("modName=YACL Reforged", "modName=YACL Reforged (AutoMessage port)"))
@@ -44,7 +45,7 @@ def port_26_4(archive, output):
           'sourcesURL = "https://github.com/ZHENXUWEI/rss-automessage/tree/forge-26.4"'))
     edit("README.md", ("# YACL Reforged", """# YACL Reforged (AutoMessage port)
 
-This modified project builds 3.9.7+26.4-automessage.1 for Minecraft 26.4.
+This modified project builds 3.9.7+26.4-automessage.2 for Minecraft 26.4 and 26.4.1.
 Use Java 25 and run the following command at the root of the extracted project.
 
     java -cp gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain :26.4-forge:buildAndCollect --configure-on-demand

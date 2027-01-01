@@ -2,9 +2,9 @@
 # **中文版**
 
 # RS's AutoMessage
-此分支为 **Forge 26.4** 版（`forge-26.4`）。配置入口使用 Forge 原生 Mods 页面。
+**Minecraft 26.4 和 26.4.1** 共用 `forge-26.4` 分支的同一份 Forge 安装包。配置入口使用 Forge 原生 Mods 页面。
 
-## 26.4 使用提醒
+## 26.4 和 26.4.1 使用提醒
 
 首次使用时，消息列表为空，定时发送与自动回复默认关闭。已有的有效配置沿用原设置。请先检查 TXT，只有在确认每一行都可以发送后再开启定时发送。以 `/` 开头的 TXT 内容会作为游戏指令执行。
 
@@ -29,16 +29,17 @@
 
 | 依赖项 | 版本要求 | 下载链接 |
 |--------|---------|---------|
-| **Forge** | 67.0.8（Minecraft 26.4 / Java 25） | [Download](https://files.minecraftforge.net/net/minecraftforge/forge/index_26.4.html) |
-| **YACL Reforged（已内置）** | 3.9.7+26.4-automessage.1 | 无需单独下载 |
+| **Forge** | 67.0.8（Minecraft 26.4 / Java 25） | [下载](https://files.minecraftforge.net/net/minecraftforge/forge/index_26.4.html) |
+| **Forge** | 68.0.4（Minecraft 26.4.1 / Java 25） | [下载](https://files.minecraftforge.net/net/minecraftforge/forge/index_26.4.1.html) |
+| **YACL Reforged（已内置）** | 3.9.7+26.4-automessage.2 | 无需单独下载 |
 
-本分支以 SvyatON 的 YACL Reforged 26.3 源码为基础，适配 Minecraft 26.4，并通过 Forge Jar-in-Jar 内置这个本地移植版。玩家只需将 AutoMessage 的一个 JAR 放入当前实例的 `mods/` 目录。原作者许可证、对应源码和构建来源均保留，详见 [Forge 构建说明](docs/FORGE-BUILD.md)。
+本分支以 SvyatON 的 YACL Reforged 26.3 源码为基础，适配 Minecraft 26.4 和 26.4.1，并通过 Forge Jar-in-Jar 内置这个本地移植版。玩家只需将 AutoMessage 的一个 JAR 放入当前实例的 `mods/` 目录。原作者许可证、对应源码和构建来源均保留，详见 [Forge 构建说明](docs/FORGE-BUILD.md)。
 
 ---
 
 ## 📥 安装说明
 
-1. 安装 Minecraft 26.4、Java 25、Forge 67.0.8
+1. 安装 Java 25，并根据游戏版本选择 Forge 67.0.8（26.4）或 68.0.4（26.4.1）
 2. 下载本模组 `.jar` 文件
 3. 将文件放入 `.minecraft/mods/` 文件夹
 4. 启动游戏，在 **Mods** 菜单中确认加载成功
@@ -47,7 +48,7 @@
 
 ## 🚀 使用指南
 
-### TXT 文本选择（Minecraft 26.4）
+### TXT 文本选择（Minecraft 26.4 和 26.4.1）
 
 首次启动会在**当前游戏实例根目录**创建空文件夹 `rss-automessage/`（与 `mods/`、`config/` 同级；启用版本隔离时位于该版本的游戏目录）。
 
@@ -161,9 +162,9 @@ A: 在配置界面关闭 "启用定时发送" 即可，不需要重启游戏。
 # English
 
 # RS's AutoMessage
-This branch targets **Forge 26.4** (`forge-26.4`). Open settings from the native Forge Mods screen.
+The `forge-26.4` branch provides one Forge JAR for **Minecraft 26.4 and 26.4.1**. Open settings from the native Forge Mods screen.
 
-## Using 26.4
+## Using 26.4 and 26.4.1
 
 New profiles start with an empty list and both sending features disabled. Existing valid settings remain in effect. Review files before enabling scheduled delivery. TXT lines beginning with `/` run as game commands.
 
@@ -188,15 +189,16 @@ New profiles start with an empty list and both sending features disabled. Existi
 | Dependency | Version | Download |
 |------------|---------|----------|
 | **Forge** | 67.0.8 (Minecraft 26.4 / Java 25) | [Download](https://files.minecraftforge.net/net/minecraftforge/forge/index_26.4.html) |
-| **YACL Reforged (included)** | 3.9.7+26.4-automessage.1 | No separate download |
+| **Forge** | 68.0.4 (Minecraft 26.4.1 / Java 25) | [Download](https://files.minecraftforge.net/net/minecraftforge/forge/index_26.4.1.html) |
+| **YACL Reforged (included)** | 3.9.7+26.4-automessage.2 | No separate download |
 
-This branch bundles a local Minecraft 26.4 port of SvyatON's YACL Reforged 26.3 sources through Forge Jar-in-Jar. Players install only the AutoMessage release JAR in their game instance's `mods/` folder. Original licenses, corresponding sources and build provenance are retained; see [Forge build instructions](docs/FORGE-BUILD.md).
+This branch bundles a local Minecraft 26.4 and 26.4.1 port of SvyatON's YACL Reforged 26.3 sources through Forge Jar-in-Jar. Players install only the AutoMessage release JAR in their game instance's `mods/` folder. Original licenses, corresponding sources and build provenance are retained; see [Forge build instructions](docs/FORGE-BUILD.md).
 
 ---
 
 ## 📥 Installation
 
-1. Install Minecraft 26.4, Java 25 and Forge 67.0.8
+1. Install Java 25 and choose Forge 67.0.8 for Minecraft 26.4 or Forge 68.0.4 for 26.4.1
 2. Download the mod `.jar` file
 3. Place the file into your `.minecraft/mods/` folder
 4. Launch the game and verify the mod is loaded in the **Mods** menu
@@ -205,7 +207,7 @@ This branch bundles a local Minecraft 26.4 port of SvyatON's YACL Reforged 26.3 
 
 ## 🚀 Usage Guide
 
-### TXT Text Selection (Minecraft 26.4)
+### TXT Text Selection (Minecraft 26.4 and 26.4.1)
 
 On first launch the mod creates an **empty** `rss-automessage/` folder beside `mods/` and `config/` in the current game instance. For isolated launcher profiles, use that profile's game directory.
 

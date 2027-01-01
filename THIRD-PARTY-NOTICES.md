@@ -9,8 +9,8 @@ YACL Reforged is SvyatON's unofficial Forge port of isXander's Yet Another Confi
 Lib, licensed LGPL-3.0-or-later. Original source:
 https://github.com/SvyatON/YACL-Reforged
 
-This Minecraft 26.4 distribution includes a modified YACL Reforged build,
-3.9.7+26.4-automessage.1, based on SvyatON's F-3.9.7+26.3 source commit
+This Minecraft 26.4 and 26.4.1 distribution includes a modified YACL Reforged build,
+3.9.7+26.4-automessage.2, based on SvyatON's F-3.9.7+26.3 source commit
 58029c60749548115e8a1006b4f30eba195989a6. RS's AutoMessage adapted the
 Minecraft profile, GUI and resource metadata on 2027-01-01. These changes
 remain under LGPL-3.0-or-later. See META-INF/MODIFICATIONS.md in the nested JAR

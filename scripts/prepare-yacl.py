@@ -22,7 +22,7 @@ PINS = {
     "26.2": ("3.9.7+26.2", "de0c414643fd9688c17a91ce7390663b04c4a4fedbe41f43c8a65cfebf9ffe2a", "0d92aeb8865ca08fa401313bc0a918cdf871f0b2"),
     "26.3": ("3.9.7+26.3", "ed08e57928eae7921b9b23dad0adbc8c17ee1492b1f01000b3776ea4f3c1a98a", "a70ec655b25f68b33885889a0fe26bc1dd4fca65"),
     # The upstream Nov 2 snapshot of F-3.9.7+26.3 is the base for our 26.4 port.
-    "26.4": ("3.9.7+26.4-automessage.1", "68a4058a9545edb564e35466d2f8c1e1c6068df41c32816c46072ebda1f312f8", "58029c60749548115e8a1006b4f30eba195989a6"),
+    "26.4": ("3.9.7+26.4-automessage.2", "68a4058a9545edb564e35466d2f8c1e1c6068df41c32816c46072ebda1f312f8", "58029c60749548115e8a1006b4f30eba195989a6"),
 }
 TAG_OBJECTS = {"26.1": "9d067c9025d559071ed9f17bfa1f84cde20be82d",
                "26.2": "c41faf07699c587d5b45655bd277b4b12d928395",
@@ -47,7 +47,7 @@ def main():
         raise RuntimeError("YACL dependency version differs from the verified source pin")
     cache = ROOT / ".gradle-agent"
     repository = cache / "yacl-repository"
-    work = cache / "yacl-source" / mc
+    work = cache / "yacl-source" / version.split("+", 1)[1]
     work.mkdir(parents=True, exist_ok=True)
     archive = work / "upstream.zip"
     tag = "F-3.9.7+26.3" if mc == "26.4" else "F-" + version
@@ -90,7 +90,7 @@ def main():
     command = [java, "-classpath", str(wrapper), "org.gradle.wrapper.GradleWrapperMain",
                "--gradle-user-home", str(cache), "--init-script", str(init),
                f":{mc}-forge:buildAndCollect", f":{mc}-forge:publishReforgedPublicationToAutoMessageLocalRepository",
-               f"-Ptargets={mc}", "--configure-on-demand", "--no-daemon", "--console=plain",
+               f"-Ptargets={mc}", "--max-workers=3", "--configure-on-demand", "--no-daemon", "--console=plain",
                "-Dautomessage.yacl.repository=" + repository.as_uri()]
     environment = os.environ.copy()
     if args.java_home:

@@ -12,7 +12,9 @@ properties = dict(line.split('=', 1) for line in (root / 'gradle.properties').re
 version = properties['yacl_version']
 artifact = root / f"build/libs/rss-automessage-forge-{properties['mod_version']}.jar"
 dependency = root / '.gradle-agent/yacl-repository/dev/svyaton/yacl-reforged' / version / f'yacl-reforged-{version}.jar'
-source_dir = root / '.gradle-agent/yacl-source' / properties['minecraft_version']
+source_dir = root / '.gradle-agent/yacl-source' / version.split('+', 1)[1]
+assert properties['minecraft_version'] == '26.4' and properties['forge_version'] == '67.0.8'
+assert properties['minecraft_version_range'] == '[26.4],[26.4.1]'
 provenance = json.loads(dependency.with_name('provenance.json').read_text(encoding='utf-8'))
 assert provenance['modified'] and provenance['version'] == version
 assert provenance['corresponding_source'] == 'ported-sources.zip'
@@ -51,7 +53,7 @@ with zipfile.ZipFile(artifact) as jar:
     assert hashlib.sha256(nested).digest() == hashlib.sha256(dependency.read_bytes()).digest(), 'Embedded YACL must be the unchanged verified build'
     mods = tomllib.loads(jar.read('META-INF/mods.toml').decode('utf-8'))
     required = {item['modId']: item for item in mods['dependencies']['rss_automessage']}
-    assert required['minecraft']['versionRange'] == f"[{properties['minecraft_version']}]"
+    assert required['minecraft']['versionRange'] == properties['minecraft_version_range']
     assert required['forge']['versionRange'] == f"[{properties['forge_version']},)"
     assert required['yacl_reforged']['versionRange'] == f'[{version}]'
     assert 'META-INF/THIRD-PARTY-NOTICES.md' in names
@@ -61,8 +63,10 @@ with zipfile.ZipFile(artifact) as jar:
         mod = manifest['mods'][0]
         assert mod['modId'] == 'yacl_reforged' and mod['version'] == version
         assert manifest['loaderVersion'] == mods['loaderVersion'] == f"[{properties['loader_version']},)"
-        for dep in manifest['dependencies']['yacl_reforged']:
-            assert dep['versionRange'] == required[dep['modId']]['versionRange']
+        nested_deps = {item['modId']: item for item in manifest['dependencies']['yacl_reforged']}
+        for name in ('minecraft', 'forge'):
+            assert required[name]['mandatory'] and nested_deps[name]['mandatory']
+            assert nested_deps[name]['versionRange'] == required[name]['versionRange']
         assert yacl.read('META-INF/MODIFICATIONS.md') == changes
         for mod_jar in (jar, yacl):
             pack = json.loads(mod_jar.read('pack.mcmeta'))['pack']
@@ -75,4 +79,4 @@ with zipfile.ZipFile(artifact) as jar:
         for child in children:
             with zipfile.ZipFile(io.BytesIO(yacl.read(child['path']))) as library:
                 assert library.testzip() is None
-print(f"PASS: self-contained Forge {properties['minecraft_version']} archive; exact YACL + 9 original libraries; licenses retained; {artifact.stat().st_size} bytes")
+print(f"PASS: self-contained Forge {properties['minecraft_version_range']} archive; exact YACL + 9 original libraries; licenses retained; {artifact.stat().st_size} bytes")

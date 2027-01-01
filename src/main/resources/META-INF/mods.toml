@@ -23,7 +23,7 @@ side="CLIENT"
 [[dependencies.rss_automessage]]
 modId="minecraft"
 mandatory=true
-versionRange="[${minecraft_version}]"
+versionRange="${minecraft_version_range}"
 ordering="NONE"
 side="CLIENT"
 

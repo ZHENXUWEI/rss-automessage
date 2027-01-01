@@ -1,6 +1,6 @@
-# Forge 26.4
+# Forge 26.4 and 26.4.1
 
-The 26.4 edition uses Forge 67.0.8 and includes YACL Reforged 3.9.7+26.4-automessage.1. The port is distributed alongside its corresponding source and [build instructions](FORGE-BUILD.md). See [the 26.4 audit](BUILD-AUDIT.md) for isolated singleplayer checks.
+The same JAR runs on Minecraft 26.4 with Forge 67.0.8 and on 26.4.1 with Forge 68.0.4. It includes YACL Reforged 3.9.7+26.4-automessage.2. The port is distributed alongside its corresponding source and [build instructions](FORGE-BUILD.md). See [the compatibility audit](BUILD-AUDIT.md) for isolated singleplayer checks.
 
 ## Earlier Forge 26.1–26.3 releases
 

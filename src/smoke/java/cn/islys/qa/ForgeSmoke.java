@@ -6,6 +6,7 @@ import cn.islys.util.MessageImporter;
 import dev.isxander.yacl3.api.ButtonOption;
 import dev.isxander.yacl3.api.Option;
 import dev.isxander.yacl3.gui.YACLScreen;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
@@ -15,6 +16,7 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraftforge.fml.ModList;
+import net.minecraftforge.versions.forge.ForgeVersion;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.loading.FMLPaths;
 import net.minecraftforge.event.TickEvent.ClientTickEvent;
@@ -49,6 +51,11 @@ public final class ForgeSmoke {
             if (System.currentTimeMillis() > deadline) throw new AssertionError("Smoke timeout in phase " + phase);
             if (phase == 0) {
                 if (ticks < 20 || screen() == null || overlay() != null) return;
+                String minecraft = SharedConstants.getCurrentVersion().id();
+                String forge = ForgeVersion.getVersion();
+                System.out.println("FORGE_SMOKE_RUNTIME minecraft=" + minecraft + " forge=" + forge);
+                check(minecraft.equals(System.getProperty("automessage.qa.minecraft")), "requested Minecraft version");
+                check(forge.equals(System.getProperty("automessage.qa.forge")), "requested Forge version");
                 check(RSsAutoMessageClient.getInstance() != null, "client-only entry point initialized");
                 String modSource = RSsAutoMessageClient.class.getProtectionDomain().getCodeSource().getLocation().toString();
                 String yaclSource = dev.isxander.yacl3.api.YetAnotherConfigLib.class.getProtectionDomain().getCodeSource().getLocation().toString();
@@ -213,7 +220,8 @@ public final class ForgeSmoke {
                 AutoMessengerConfig.getInstance().enableScheduledMessages = false;
                 AutoMessengerConfig.save();
                 Files.writeString(FMLPaths.GAMEDIR.get().resolve("forge-smoke-result.json"),
-                        "{\"passed\":true,\"checks\":" + checks + "}");
+                        "{\"passed\":true,\"checks\":" + checks + ",\"minecraft\":\"" +
+                                SharedConstants.getCurrentVersion().id() + "\",\"forge\":\"" + ForgeVersion.getVersion() + "\"}");
                 System.out.println("FORGE_SMOKE_PASS checks=" + checks);
                 phase = 12;
                 Minecraft.getInstance().stop();
