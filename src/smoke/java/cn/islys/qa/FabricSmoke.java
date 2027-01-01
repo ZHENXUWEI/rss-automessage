@@ -47,6 +47,15 @@ public final class FabricSmoke implements ClientModInitializer {
             if (System.currentTimeMillis() > deadline) throw new AssertionError("Smoke timeout in phase " + phase);
             if (phase == 0) {
                 if (ticks < 20 || screen() == null || overlay() != null) return;
+                FabricLoader loader = FabricLoader.getInstance();
+                String minecraft = loader.getModContainer("minecraft").orElseThrow()
+                        .getMetadata().getVersion().getFriendlyString();
+                check(minecraft.equals(System.getProperty("automessage.smoke.minecraft")), "game version " + minecraft);
+                Path expected = loader.getGameDir().resolve("mods/rss-automessage.jar");
+                var origins = loader.getModContainer("rss-automessage").orElseThrow().getOrigin().getPaths();
+                check(origins.size() == 1 && Files.isSameFile(origins.getFirst(), expected), "packaged mod loaded");
+                Path code = Path.of(RSsAutoMessageClient.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+                check(Files.isSameFile(code, expected), "client code loaded from installed JAR");
                 check(RSsAutoMessageClient.getInstance() != null, "client-only entry point initialized");
                 Path directory = MessageImporter.getTextLibrary().directory();
                 check(Files.isDirectory(directory), "TXT directory created");

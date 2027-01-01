@@ -84,7 +84,23 @@ tasks.register('sendingTest', JavaExec) {
     mainClass = 'cn.islys.SendingTest'
 }
 
+tasks.register('verifyFabricRelease') {
+    group = 'verification'
+    def release = tasks.named('jar', Jar).flatMap { it.archiveFile }
+    inputs.file(release)
+    doLast {
+        new java.util.zip.ZipFile(release.get().asFile).withCloseable { zip ->
+            def metadata = zip.getInputStream(zip.getEntry('fabric.mod.json')).withCloseable {
+                new groovy.json.JsonSlurper().parse(it)
+            }
+            assert metadata.depends.minecraft == ['26.4', '26.4.1']
+            assert !zip.entries().any { it.name.startsWith('cn/islys/qa/') }
+        }
+    }
+}
+
 tasks.named('check') {
+    dependsOn tasks.named('verifyFabricRelease')
     dependsOn tasks.named('sendingTest')
     dependsOn tasks.named('txtLibraryTest')
     dependsOn tasks.named('messageListEditorTest')

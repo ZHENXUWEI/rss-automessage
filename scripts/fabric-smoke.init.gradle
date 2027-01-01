@@ -1,16 +1,21 @@
-// ./gradlew --init-script scripts/fabric-smoke.init.gradle runClient
-// The QA entry point is a separate development mod, never part of the release JAR.
+// Use -PsmokeJar=... to run the identical baseline JAR against another game version.
+// The QA entry point is a separate development mod. No AutoMessage source output is on its classpath.
 import java.nio.file.Files
 
 allprojects {
     afterEvaluate { project ->
         if (!project.plugins.hasPlugin('net.fabricmc.fabric-loom')) return
 
+        def client = project.sourceSets.client
+        def outputs = project.sourceSets.main.output + client.output
+        def release = project.hasProperty('smokeJar')
+                ? project.files(project.file(project.property('smokeJar')))
+                : project.files(project.tasks.named('jar').flatMap { it.archiveFile })
         def smoke = project.sourceSets.create('fabricSmoke') {
             java.srcDirs = [project.file('src/smoke/java')]
             resources.srcDirs = [project.file('src/smoke/resources')]
-            compileClasspath += project.sourceSets.main.output + project.sourceSets.client.output +
-                    project.sourceSets.client.compileClasspath
+            compileClasspath = release + (client.compileClasspath - outputs)
+            runtimeClasspath = output + (client.runtimeClasspath - outputs)
         }
         project.loom.mods.create('rss-automessage-qa') { sourceSet smoke }
 
@@ -29,12 +34,19 @@ allprojects {
         new File(directory, 'config/rss-automessage.json').setText(groovy.json.JsonOutput.toJson(config), 'UTF-8')
         println 'Fabric smoke game directory: ' + directory
         project.loom.runs.named('client') {
+            sourceSet.set(smoke.name)
             runDirectory.set(directory)
+            vmArg '-Dautomessage.smoke.minecraft=' + project.minecraft_version
             programArgs '--width', '1280', '--height', '720', '--username', 'AutoMessageQA'
         }
         project.tasks.named('runClient') {
             dependsOn project.tasks.named(smoke.classesTaskName)
-            classpath smoke.output
+            inputs.files(release)
+            doFirst {
+                def mods = Files.createDirectories(directory.toPath().resolve('mods'))
+                Files.copy(release.singleFile.toPath(), mods.resolve('rss-automessage.jar'))
+                println 'Testing packaged AutoMessage from ' + release.singleFile
+            }
         }
     }
 }

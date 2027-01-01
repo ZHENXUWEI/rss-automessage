@@ -2,7 +2,9 @@
 # **中文版**
 
 # RS's AutoMessage
-## 26.4 使用提醒
+## 26.4 与 26.4.1 使用提醒
+
+两个版本使用同一个 AutoMessage 客户端 JAR。升级游戏时请替换旧的模组文件，避免重复加载。
 
 首次使用时，消息列表为空，定时发送与自动回复默认关闭。已有的有效配置沿用原设置。请先检查 TXT，只有在确认每一行都可以发送后再开启定时发送。以 `/` 开头的 TXT 内容会作为游戏指令执行。
 
@@ -28,7 +30,7 @@
 | 依赖项 | 版本要求 | 下载链接 |
 |--------|---------|---------|
 | **Fabric Loader** | ≥0.20.1 | [Download](https://fabricmc.net/use/installer/) |
-| **Fabric API** | ≥0.169.4，Minecraft 26.4 版本 | [Download](https://curseforge.com/minecraft/mc-mods/fabric-api) |
+| **Fabric API** | 两个版本均实测 0.170.1+26.4.1 | [Download](https://modrinth.com/mod/fabric-api/version/PBs6hru1) |
 | **Mod Menu**| ≥22.0.0 | [Download](https://curseforge.com/minecraft/mc-mods/modmenu) |
 | **YACL** | ≥3.9.12 | [Download](https://curseforge.com/minecraft/mc-mods/yacl) |
 
@@ -36,8 +38,8 @@
 
 ## 📥 安装说明
 
-1. 确保已安装 [Fabric Loader](https://fabricmc.net/use/installer/) 0.20.1 或更高版本（Minecraft 26.4 / Java 25）
-2. 下载本模组和上表中适用于 26.4 的 Fabric API、Mod Menu、YACL
+1. 确保已安装 [Fabric Loader](https://fabricmc.net/use/installer/) 0.20.1 或更高版本（Minecraft 26.4 或 26.4.1，Java 25）
+2. 下载本模组和上表中适用于当前游戏版本的 Fabric API、Mod Menu、YACL
 3. 将这四个 JAR 放入 `.minecraft/mods/` 文件夹
 4. 启动游戏，在 **Mods** 菜单中确认加载成功
 
@@ -45,7 +47,7 @@
 
 ## 🚀 使用指南
 
-### TXT 文本选择（Minecraft 26.4）
+### TXT 文本选择（Minecraft 26.4 和 26.4.1）
 
 首次启动会在**当前游戏实例根目录**创建空文件夹 `rss-automessage/`（与 `mods/`、`config/` 同级；启用版本隔离时位于该版本的游戏目录）。
 
@@ -170,7 +172,9 @@ A: 在配置界面关闭 "启用定时发送" 即可，不需要重启游戏。
 # English
 
 # RS's AutoMessage
-## Using 26.4
+## Using 26.4 and 26.4.1
+
+Use the same client JAR for both versions. Replace the previous mod file when upgrading.
 
 New profiles start with an empty list and both sending features disabled. Existing valid settings remain in effect. Review files before enabling scheduled delivery. TXT lines beginning with `/` run as game commands.
 
@@ -195,7 +199,7 @@ New profiles start with an empty list and both sending features disabled. Existi
 | Dependency | Version | Download |
 |------------|---------|----------|
 | **Fabric Loader** | ≥0.20.1 | [Download](https://fabricmc.net/use/installer/) |
-| **Fabric API** | ≥0.169.4 for Minecraft 26.4 | [Download](https://curseforge.com/minecraft/mc-mods/fabric-api) |
+| **Fabric API** | 0.170.1+26.4.1 tested on both versions | [Download](https://modrinth.com/mod/fabric-api/version/PBs6hru1) |
 | **Mod Menu**| ≥22.0.0 | [Download](https://curseforge.com/minecraft/mc-mods/modmenu) |
 | **YACL** | ≥3.9.12 | [Download](https://curseforge.com/minecraft/mc-mods/yacl) |
 
@@ -203,8 +207,8 @@ New profiles start with an empty list and both sending features disabled. Existi
 
 ## 📥 Installation
 
-1. Ensure [Fabric Loader](https://fabricmc.net/use/installer/) 0.20.1 or higher is installed (Minecraft 26.4 / Java 25)
-2. Download the mod plus the 26.4 builds of Fabric API, Mod Menu and YACL
+1. Ensure [Fabric Loader](https://fabricmc.net/use/installer/) 0.20.1 or higher is installed (Minecraft 26.4 or 26.4.1 with Java 25)
+2. Download the mod plus the matching builds of Fabric API, Mod Menu and YACL
 3. Place all four JARs into your `.minecraft/mods/` folder
 4. Launch the game and verify the mod is loaded in the **Mods** menu
 
@@ -212,7 +216,7 @@ New profiles start with an empty list and both sending features disabled. Existi
 
 ## 🚀 Usage Guide
 
-### TXT Text Selection (Minecraft 26.4)
+### TXT Text Selection (Minecraft 26.4 and 26.4.1)
 
 On first launch the mod creates an **empty** `rss-automessage/` folder beside `mods/` and `config/` in the current game instance. For isolated launcher profiles, use that profile's game directory.
 
