@@ -1,6 +1,6 @@
 # NeoForge editions
 
-The `neofor-26.4` branch targets Minecraft 26.4 with Java 25, NeoForge 26.4.0.34-beta and YACL 3.9.12+26.4-neoforge. See the [26.4 build and client checks](BUILD-AUDIT.md) for dependencies and verification instructions.
+The `neofor-26.4` branch ships a single Java 25 JAR for Minecraft 26.4 (NeoForge 26.4.0.34-beta) and 26.4.1 (NeoForge 26.4.1.10-beta). Both use YACL 3.9.12+26.4-neoforge. See the [build and client checks](BUILD-AUDIT.md) for dependencies and verification instructions.
 
 ## Earlier releases — 2026-10-21
 

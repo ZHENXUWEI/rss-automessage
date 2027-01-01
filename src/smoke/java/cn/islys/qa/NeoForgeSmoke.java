@@ -6,6 +6,7 @@ import cn.islys.util.MessageImporter;
 import dev.isxander.yacl3.api.ButtonOption;
 import dev.isxander.yacl3.api.Option;
 import dev.isxander.yacl3.gui.YACLScreen;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
@@ -60,6 +61,14 @@ public final class NeoForgeSmoke {
             if (System.currentTimeMillis() > deadline) throw new AssertionError("Smoke timeout in phase " + phase);
             if (phase == 0) {
                 if (ticks < 20 || screen() == null || overlay() != null) return;
+                String gameVersion = SharedConstants.getCurrentVersion().id();
+                String neoVersion = ModList.get().getModContainerById("neoforge").orElseThrow()
+                        .getModInfo().getVersion().toString();
+                check(gameVersion.equals(System.getProperty("automessage.smoke.minecraft")), "Minecraft " + gameVersion);
+                check(neoVersion.equals(System.getProperty("automessage.smoke.neo")), "NeoForge " + neoVersion);
+                Path jar = ModList.get().getModFileById("rss_automessage").getFile().getFilePath();
+                Path installed = FMLPaths.MODSDIR.get().resolve("automessage-under-test.jar");
+                check(Files.isRegularFile(jar) && Files.isSameFile(jar, installed), "packaged mod loaded from " + jar);
                 check(RSsAutoMessageClient.getInstance() != null, "client-only entry point initialized");
                 check(countdownRegistered, "countdown registered with the NeoForge HUD");
                 Path directory = MessageImporter.getTextLibrary().directory();

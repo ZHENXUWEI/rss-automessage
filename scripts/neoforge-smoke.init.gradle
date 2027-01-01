@@ -1,16 +1,28 @@
 // Run with: ./gradlew --init-script scripts/neoforge-smoke.init.gradle runClient
-// The probe is a separate dev mod and is never part of the release JAR.
+// With -Pneo_version=26.4.1.10-beta, supply the 26.4 release via -PsmokeJar=<path>.
+// The probe runs against a packaged mod in the isolated profile's mods directory.
 allprojects {
     afterEvaluate { project ->
+        def patch = project.neo_version.startsWith(project.minecraft_patch_version + '.')
+        def game = patch ? project.minecraft_patch_version : project.minecraft_version
+        def supplied = project.findProperty('smokeJar')
+        if (patch && !supplied) throw new GradleException('Pass -PsmokeJar=<26.4 release JAR> to test 26.4.1')
+        def release = supplied ? project.files(supplied) : project.files(project.tasks.named('jar'))
         def smoke = project.sourceSets.create('neoSmoke') {
             java.srcDirs = [project.file('src/smoke/java')]
             resources.srcDirs = [project.file('src/smoke/resources')]
-            compileClasspath += project.sourceSets.main.output + project.sourceSets.main.compileClasspath
-            runtimeClasspath += project.sourceSets.main.output + project.sourceSets.main.runtimeClasspath
+            compileClasspath += release + project.sourceSets.main.compileClasspath
+            runtimeClasspath += project.configurations.runtimeClasspath
         }
-        project.neoForge.mods.create('rss_automessage_qa') { sourceSet smoke }
-        def directory = project.file('run/qa-neofor-' + project.minecraft_version + '-' + System.currentTimeMillis())
-        directory.mkdirs()
+        def probe = project.neoForge.mods.create('rss_automessage_qa') { sourceSet smoke }
+        def runRoot = project.file('run').toPath()
+        java.nio.file.Files.createDirectories(runRoot)
+        def directory = java.nio.file.Files.createTempDirectory(runRoot, 'qa-neofor-' + game + '-').toFile()
+        def install = project.tasks.register('installNeoSmokeJar', Copy) {
+            from release
+            into new File(directory, 'mods')
+            rename { 'automessage-under-test.jar' }
+        }
         new File(directory, 'config').mkdirs()
         new File(directory, 'options.txt').setText('lang:zh_cn\nguiScale:2\nfullscreen:false\nrenderDistance:4\nsimulationDistance:5\nmaxFps:30\nsoundCategory_master:0.0\n', 'UTF-8')
         def config = [
@@ -23,6 +35,11 @@ allprojects {
         new File(directory, 'config/rss-automessage.json').setText(groovy.json.JsonOutput.toJson(config), 'UTF-8')
         println 'NeoForge smoke game directory: ' + directory
         project.neoForge.runs.named('client') {
+            sourceSet.set(smoke)
+            loadedMods.set([probe])
+            taskBefore(install)
+            systemProperty 'automessage.smoke.minecraft', game
+            systemProperty 'automessage.smoke.neo', project.neo_version
             gameDirectory = directory
             programArguments.addAll '--width', '1280', '--height', '720', '--username', 'AutoMessageQA'
         }

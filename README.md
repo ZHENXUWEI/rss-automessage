@@ -2,9 +2,9 @@
 # **中文版**
 
 # RS's AutoMessage
-此分支（`neofor-26.4`）仅支持 **Minecraft 26.4**，使用 NeoForge 测试版。配置入口使用 NeoForge 原生 Mods 页面，无需 Fabric API 或 Mod Menu。
+此分支（`neofor-26.4`）用同一份模组 JAR 支持 **Minecraft 26.4 和 26.4.1**。两个版本共用下表中的 YACL，按游戏版本选择 NeoForge。配置入口使用 NeoForge 原生 Mods 页面，无需 Fabric API 或 Mod Menu。
 
-## 26.4 使用提醒
+## 26.4 和 26.4.1 使用提醒
 
 首次使用时，消息列表为空，定时发送与自动回复默认关闭。已有的有效配置沿用原设置。请先检查 TXT，只有在确认每一行都可以发送后再开启定时发送。以 `/` 开头的 TXT 内容会作为游戏指令执行。
 
@@ -28,14 +28,15 @@
 
 | 依赖项 | 版本要求 | 下载链接 |
 |--------|---------|---------|
-| **NeoForge** | 26.4.0.34-beta（Minecraft 26.4 / Java 25） | [Download](https://neoforged.net/) |
+| **NeoForge（Minecraft 26.4）** | 26.4.0.34-beta | [Download](https://neoforged.net/) |
+| **NeoForge（Minecraft 26.4.1）** | 26.4.1.10-beta | [Download](https://neoforged.net/) |
 | **YACL NeoForge** | 3.9.12+26.4-neoforge | [Download](https://modrinth.com/mod/yacl/version/RtfTksv4) |
 
 ---
 
 ## 📥 安装说明
 
-1. 安装 Minecraft 26.4、Java 25 和 NeoForge 26.4.0.34-beta，再下载上表中的 YACL NeoForge 版本
+1. 安装 Java 25 和上表中对应游戏版本的 NeoForge，再下载 YACL NeoForge 版本
 2. 下载本模组 `.jar` 文件
 3. 将本模组和 YACL 两个 JAR 文件放入当前游戏实例的 `mods/` 文件夹
 4. 启动游戏，在 **Mods** 菜单中确认加载成功
@@ -44,7 +45,7 @@
 
 ## 🚀 使用指南
 
-### TXT 文本选择（Minecraft 26.4）
+### TXT 文本选择（Minecraft 26.4 和 26.4.1）
 
 首次启动会在**当前游戏实例根目录**创建空文件夹 `rss-automessage/`（与 `mods/`、`config/` 同级；启用版本隔离时位于该版本的游戏目录）。
 
@@ -157,9 +158,9 @@ A: 在配置界面关闭 "启用定时发送" 即可，不需要重启游戏。
 # English
 
 # RS's AutoMessage
-The `neofor-26.4` branch targets **Minecraft 26.4** exactly and uses a beta release of NeoForge. Open settings from the native NeoForge Mods screen.
+The `neofor-26.4` branch supports **Minecraft 26.4 and 26.4.1** with the same AutoMessage and YACL JARs. Use the NeoForge build for your Minecraft version. Open settings from the native NeoForge Mods screen.
 
-## Using 26.4
+## Using 26.4 and 26.4.1
 
 New profiles start with an empty list and both sending features disabled. Existing valid settings remain in effect. Review files before enabling scheduled delivery. TXT lines beginning with `/` run as game commands.
 
@@ -183,14 +184,15 @@ New profiles start with an empty list and both sending features disabled. Existi
 
 | Dependency | Version | Download |
 |------------|---------|----------|
-| **NeoForge** | 26.4.0.34-beta (Minecraft 26.4 / Java 25) | [Download](https://neoforged.net/) |
+| **NeoForge (Minecraft 26.4)** | 26.4.0.34-beta | [Download](https://neoforged.net/) |
+| **NeoForge (Minecraft 26.4.1)** | 26.4.1.10-beta | [Download](https://neoforged.net/) |
 | **YACL NeoForge** | 3.9.12+26.4-neoforge | [Download](https://modrinth.com/mod/yacl/version/RtfTksv4) |
 
 ---
 
 ## 📥 Installation
 
-1. Install Minecraft 26.4, Java 25 and NeoForge 26.4.0.34-beta. Download the YACL NeoForge version linked above.
+1. Install Java 25 and the NeoForge build for your game version. Download the YACL NeoForge version linked above.
 2. Download the mod `.jar` file
 3. Place both the AutoMessage and YACL JARs into the game instance’s `mods/` folder.
 4. Launch the game and verify the mod is loaded in the **Mods** menu
@@ -199,7 +201,7 @@ New profiles start with an empty list and both sending features disabled. Existi
 
 ## 🚀 Usage Guide
 
-### TXT Text Selection (Minecraft 26.4)
+### TXT Text Selection (Minecraft 26.4 and 26.4.1)
 
 On first launch the mod creates an **empty** `rss-automessage/` folder beside `mods/` and `config/` in the current game instance. For isolated launcher profiles, use that profile's game directory.
 
