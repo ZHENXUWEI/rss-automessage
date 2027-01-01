@@ -2,7 +2,6 @@ package cn.islys.hud;
 
 import cn.islys.config.AutoMessengerConfig;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -10,7 +9,6 @@ import net.minecraft.resources.Identifier;
 
 public class CountdownHud {
     private int remainingMs = 0;
-    private int lastLoggedSecond = -1;
     private static final int COLOR_NORMAL = 0xFFFFFFFF;
     private static final int COLOR_WARNING = 0xFFFFAA00;
     private static final int COLOR_URGENT = 0xFFFF0000;
@@ -24,9 +22,7 @@ public class CountdownHud {
         HudElementRegistry.attachElementBefore(
                 CHAT_HUD_ID,
                 COUNTDOWN_HUD_ID,
-                (GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) -> {
-                    render(graphics);
-                }
+                this::render
         );
     }
 
@@ -38,7 +34,7 @@ public class CountdownHud {
         AutoMessengerConfig config = AutoMessengerConfig.getInstance();
 
         if (!config.showCountdown) return;
-        if (!config.enableScheduledMessages) return;
+        if (!config.enableScheduledMessages || !config.enableLoop) return;
         if (config.scheduledMessageList == null || config.scheduledMessageList.isEmpty()) return;
 
         Minecraft client = Minecraft.getInstance();
@@ -68,12 +64,6 @@ public class CountdownHud {
 
         // ✅ text(font, text, x, y, color, shadow)
         graphics.text(font, text, x, y, color, true);
-
-        int currentSecond = remainingMs / 1000;
-        if (currentSecond != lastLoggedSecond) {
-            System.out.println("[AutoMessage] Countdown: " + text);
-            lastLoggedSecond = currentSecond;
-        }
     }
 
     private String formatTime(int ms) {

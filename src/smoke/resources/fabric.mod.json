@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "rss-automessage-qa",
+  "version": "1.0.0",
+  "name": "AutoMessage Fabric Smoke Test",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["cn.islys.qa.FabricSmoke"]
+  },
+  "depends": {
+    "rss-automessage": "*",
+    "modmenu": "*"
+  }
+}

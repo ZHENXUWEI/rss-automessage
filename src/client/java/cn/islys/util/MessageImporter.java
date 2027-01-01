@@ -1,7 +1,11 @@
 package cn.islys.util;
 
 import cn.islys.config.AutoMessengerConfig;
-import cn.islys.RSsAutoMessageClient;
+import dev.isxander.yacl3.gui.YACLScreen;
+import net.minecraft.client.gui.screens.Screen;
+import java.nio.file.StandardCopyOption;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 
@@ -25,114 +29,77 @@ public class MessageImporter {
 
     /** Apply a fully read snapshot on the Minecraft client thread. */
     public static void applyTextFile(String filename, TextFileLibrary.Content content) {
-        AutoMessengerConfig config = AutoMessengerConfig.getInstance();
-        config.scheduledMessageList = new ArrayList<>(content.messages());
-        config.selectedTextFile = filename;
-        config.currentMessageIndex = 0;
-        RSsAutoMessageClient client = RSsAutoMessageClient.getInstance();
-        if (client != null) client.onMessageListChanged();
+        AutoMessengerConfig.getInstance().replaceMessages(content.messages(), filename);
         AutoMessengerConfig.save();
     }
 
-    /**
-     * 智能解析行
-     * 格式规则：
-     * - # 开头 = 注释（忽略）
-     * - / 开头 = 指令（去掉开头的 /）
-     * - 其他 = 普通消息
-     */
-    public static String parseLine(String line) {
-        return TextFileLibrary.parseLine(line);
+    // Only the client thread owns this request and the configuration. Workers only read bytes.
+    private static long generation;
+
+    public static void cancelImport() {
+        generation++;
     }
 
-    /**
-     * 从默认路径导入
-     */
-    public static ImportResult importFromDefault() {
-        return importFromFile(DEFAULT_FILE);
-    }
-
-    /**
-     * 从指定路径导入（智能格式）
-     */
-    public static ImportResult importFromFile(Path file) {
-        TextFileLibrary.Content content;
-        try {
-            content = TextFileLibrary.readFile(file);
-        } catch (IOException e) {
-            return new ImportResult(false, 0, "读取失败: " + e.getMessage(), null);
-        }
+    public static void importDefaultAsync(Screen owner, Consumer<ImportResult> callback) {
         Minecraft client = Minecraft.getInstance();
-        if (client.isSameThread()) {
-            applyTextFile("", content);
-        } else {
-            client.submit(() -> applyTextFile("", content)).join();
-        }
-
-        int commandCount = content.commandCount();
-        int commentCount = content.commentCount();
-        int messageCount = content.messages().size() - commandCount;
-
-        StringBuilder msg = new StringBuilder();
-        msg.append("导入 ").append(content.messages().size()).append(" 条");
-        if (commandCount > 0) msg.append(" (").append(commandCount).append(" 条指令)");
-        if (messageCount > 0) msg.append(" (").append(messageCount).append(" 条消息)");
-        if (commentCount > 0) msg.append("，跳过 ").append(commentCount).append(" 行注释");
-
-        return new ImportResult(true, content.messages().size(), msg.toString(), List.of());
+        var connection = client.getConnection();
+        long request = ++generation;
+        CompletableFuture.runAsync(() -> {
+            try {
+                var content = TextFileLibrary.readFile(DEFAULT_FILE);
+                client.execute(() -> {
+                    if (!current(request, owner, client, connection)) return;
+                    applyTextFile("", content);
+                    int count = content.messages().size();
+                    callback.accept(new ImportResult(true, "导入 " + count + " 条，其中指令 "
+                            + content.commandCount() + " 条，跳过 " + content.commentCount() + " 行注释"));
+                });
+            } catch (IOException | RuntimeException error) {
+                client.execute(() -> {
+                    if (current(request, owner, client, connection)) {
+                        callback.accept(new ImportResult(false, "读取失败 " + error.getMessage()));
+                    }
+                });
+            }
+        });
     }
 
-    /**
-     * 导出当前列表到TXT（使用新格式）
-     */
+    private static boolean current(long request, Screen owner, Minecraft client, Object connection) {
+        return request == generation && connection == client.getConnection()
+                && (owner == null || client.gui.screen() == owner)
+                && (!(owner instanceof YACLScreen settings) || !settings.pendingChanges());
+    }
+
+    public record ImportResult(boolean success, String message) {}
+
+    public static void ensureConfigDirectory() throws IOException {
+        Files.createDirectories(CONFIG_DIR);
+        TextFileLibrary.requireDirectory(CONFIG_DIR);
+    }
+
+    private static boolean writeLines(Path file, List<String> lines) throws IOException {
+        ensureConfigDirectory();
+        Path temp = Files.createTempFile(CONFIG_DIR, "messages-", ".tmp");
+        try {
+            Files.write(temp, lines, StandardCharsets.UTF_8);
+            Files.move(temp, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            return true;
+        } finally {
+            Files.deleteIfExists(temp);
+        }
+    }
+
     public static boolean exportToDefault() {
         try {
-            Files.createDirectories(CONFIG_DIR);
-            Path file = DEFAULT_FILE;
-
-            List<String> lines = new ArrayList<>();
-            lines.add("# RS's AutoMessage 消息列表");
-            lines.add("# 格式说明：");
-            lines.add("#   # 开头 = 注释（会被忽略）");
-            lines.add("#   / 开头 = 指令（自动执行，不需要|cmd后缀）");
-            lines.add("#   其他   = 普通消息（自动添加|msg后缀）");
-            lines.add("#");
-            lines.add("# 示例：");
-            lines.add("# 这是注释");
-            lines.add("/warp spawn      # 这是指令");
-            lines.add("大家好！         # 这是普通消息");
-            lines.add("");
-
-            AutoMessengerConfig config = AutoMessengerConfig.getInstance();
-            for (String entry : config.scheduledMessageList) {
-                // 反向解析为易读格式
-                String[] parts = entry.split("\\|", 2);
-                String content = parts[0];
-                String type = parts.length > 1 ? parts[1] : "msg";
-
-                if ("cmd".equals(type)) {
-                    lines.add("/" + content);
-                } else {
-                    lines.add(content);
-                }
-            }
-
-            Files.write(file, lines, StandardCharsets.UTF_8);
-            return true;
-        } catch (IOException e) {
-            e.printStackTrace();
+            return writeLines(DEFAULT_FILE, MessageFormat.exportLines(AutoMessengerConfig.getInstance().scheduledMessageList));
+        } catch (IOException | SecurityException error) {
             return false;
         }
     }
 
-    /**
-     * 创建示例文件（使用新格式）
-     */
-    public static void createExampleFile() {
+    public static boolean createExampleFile() {
         try {
-            Files.createDirectories(CONFIG_DIR);
             Path file = CONFIG_DIR.resolve("messages-example.txt");
-
             List<String> example = new ArrayList<>();
             example.add("# ========== RS's AutoMessage 示例文件 ==========");
             example.add("# 每行一条消息，支持以下格式：");
@@ -154,11 +121,11 @@ public class MessageImporter {
             example.add("# /warp spawn     →  warp spawn|cmd");
             example.add("# 欢迎！          →  欢迎！|msg");
 
-            Files.write(file, example, StandardCharsets.UTF_8);
-        } catch (IOException ignored) {}
+            return writeLines(file, example);
+        } catch (IOException | SecurityException error) {
+            return false;
+        }
     }
-
-    public record ImportResult(boolean success, int count, String message, List<String> errors) {}
 
     public static Path getConfigDir() {
         return CONFIG_DIR;

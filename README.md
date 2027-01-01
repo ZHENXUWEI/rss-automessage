@@ -2,6 +2,15 @@
 # **中文版**
 
 # RS's AutoMessage
+## 26.4 使用提醒
+
+首次使用时，消息列表为空，定时发送与自动回复默认关闭。已有的有效配置沿用原设置。请先检查 TXT，只有在确认每一行都可以发送后再开启定时发送。以 `/` 开头的 TXT 内容会作为游戏指令执行。
+
+- 使用 UTF-8 编码，每个文件最多 8 MiB、10,000 条有效消息。每条正文最多 256 个 UTF-16 单元。读取失败会保留原列表。
+- 手动填写时使用 `内容|msg` 或 `指令|cmd`，正文中的 `|` 会保留。未标注的斜杠指令不会作为普通聊天发出。
+- 自动回复按玩家消息正文匹配。没有玩家身份的聊天不能触发回复指令。切服、关闭自动回复或修改回复设置会取消待发回复。
+- 导出时，如果原内容无法按 TXT 格式无损回读，模组会保留上次导出的文件。
+
 ## ✨ 功能特性
 
 - 🕐 **定时批量发送** - 按设定间隔一次性发送消息列表中的所有内容
@@ -18,25 +27,25 @@
 
 | 依赖项 | 版本要求 | 下载链接 |
 |--------|---------|---------|
-| **Fabric Loader** | ≥0.19.3 | [Download](https://fabricmc.net/use/installer/) |
-| **Fabric API** | ≥0.164.0，Minecraft 26.3 版本 | [Download](https://curseforge.com/minecraft/mc-mods/fabric-api) |
-| **Mod Menu**| ≥21.0.0 | [Download](https://curseforge.com/minecraft/mc-mods/modmenu) |
-| **YACL** | ≥3.9.7 | [Download](https://curseforge.com/minecraft/mc-mods/yacl) |
+| **Fabric Loader** | ≥0.20.1 | [Download](https://fabricmc.net/use/installer/) |
+| **Fabric API** | ≥0.169.4，Minecraft 26.4 版本 | [Download](https://curseforge.com/minecraft/mc-mods/fabric-api) |
+| **Mod Menu**| ≥22.0.0 | [Download](https://curseforge.com/minecraft/mc-mods/modmenu) |
+| **YACL** | ≥3.9.12 | [Download](https://curseforge.com/minecraft/mc-mods/yacl) |
 
 ---
 
 ## 📥 安装说明
 
-1. 确保已安装 [Fabric Loader](https://fabricmc.net/use/installer/) 0.19.3 或更高版本（Minecraft 26.3 / Java 25）
-2. 下载本模组 `.jar` 文件
-3. 将文件放入 `.minecraft/mods/` 文件夹
+1. 确保已安装 [Fabric Loader](https://fabricmc.net/use/installer/) 0.20.1 或更高版本（Minecraft 26.4 / Java 25）
+2. 下载本模组和上表中适用于 26.4 的 Fabric API、Mod Menu、YACL
+3. 将这四个 JAR 放入 `.minecraft/mods/` 文件夹
 4. 启动游戏，在 **Mods** 菜单中确认加载成功
 
 ---
 
 ## 🚀 使用指南
 
-### TXT 文本选择（Minecraft 26.3）
+### TXT 文本选择（Minecraft 26.4）
 
 首次启动会在**当前游戏实例根目录**创建空文件夹 `rss-automessage/`（与 `mods/`、`config/` 同级；启用版本隔离时位于该版本的游戏目录）。
 
@@ -150,9 +159,9 @@ A: 在配置界面关闭 "启用定时发送" 即可，不需要重启游戏。
 ---
 <p align="center">
   Made with ❤️ by <b>Real_SShwer</b><br>
-  <a href="https://github.com/yourusername/rss-automessage">GitHub</a> • 
-  <a href="https://github.com/yourusername/rss-automessage/issues">问题反馈</a> • 
-  <a href="https://github.com/yourusername/rss-automessage/releases">下载 Releases</a>
+  <a href="https://github.com/ZHENXUWEI/rss-automessage">GitHub</a> •
+  <a href="https://github.com/ZHENXUWEI/rss-automessage/issues">问题反馈</a> •
+  <a href="https://github.com/ZHENXUWEI/rss-automessage/releases">下载 Releases</a>
 </p>
 
 
@@ -161,6 +170,15 @@ A: 在配置界面关闭 "启用定时发送" 即可，不需要重启游戏。
 # English
 
 # RS's AutoMessage
+## Using 26.4
+
+New profiles start with an empty list and both sending features disabled. Existing valid settings remain in effect. Review files before enabling scheduled delivery. TXT lines beginning with `/` run as game commands.
+
+- UTF-8 TXT files can contain up to 10,000 messages and 8 MiB of data. Each message or command body is limited to 256 UTF-16 units. Failed imports preserve the active list.
+- Use `text|msg` or `command|cmd` for manual entries. Internal pipes are preserved. Untagged slash commands are skipped.
+- Replies match player message bodies. Unidentified chat cannot trigger reply commands. Changing servers or disabling replies cancels pending replies.
+- An export that would change the messages on re-import leaves the previous file intact.
+
 ## ✨ Features
 
 - 🕐 **Scheduled Batch Sending** - Send all messages in the list at once at set intervals
@@ -176,25 +194,25 @@ A: 在配置界面关闭 "启用定时发送" 即可，不需要重启游戏。
 
 | Dependency | Version | Download |
 |------------|---------|----------|
-| **Fabric Loader** | ≥0.19.3 | [Download](https://fabricmc.net/use/installer/) |
-| **Fabric API** | ≥0.164.0 for Minecraft 26.3 | [Download](https://curseforge.com/minecraft/mc-mods/fabric-api) |
-| **Mod Menu**| ≥21.0.0 | [Download](https://curseforge.com/minecraft/mc-mods/modmenu) |
-| **YACL** | ≥3.9.7 | [Download](https://curseforge.com/minecraft/mc-mods/yacl) |
+| **Fabric Loader** | ≥0.20.1 | [Download](https://fabricmc.net/use/installer/) |
+| **Fabric API** | ≥0.169.4 for Minecraft 26.4 | [Download](https://curseforge.com/minecraft/mc-mods/fabric-api) |
+| **Mod Menu**| ≥22.0.0 | [Download](https://curseforge.com/minecraft/mc-mods/modmenu) |
+| **YACL** | ≥3.9.12 | [Download](https://curseforge.com/minecraft/mc-mods/yacl) |
 
 ---
 
 ## 📥 Installation
 
-1. Ensure [Fabric Loader](https://fabricmc.net/use/installer/) 0.19.3 or higher is installed (Minecraft 26.3 / Java 25)
-2. Download the mod `.jar` file
-3. Place the file into your `.minecraft/mods/` folder
+1. Ensure [Fabric Loader](https://fabricmc.net/use/installer/) 0.20.1 or higher is installed (Minecraft 26.4 / Java 25)
+2. Download the mod plus the 26.4 builds of Fabric API, Mod Menu and YACL
+3. Place all four JARs into your `.minecraft/mods/` folder
 4. Launch the game and verify the mod is loaded in the **Mods** menu
 
 ---
 
 ## 🚀 Usage Guide
 
-### TXT Text Selection (Minecraft 26.3)
+### TXT Text Selection (Minecraft 26.4)
 
 On first launch the mod creates an **empty** `rss-automessage/` folder beside `mods/` and `config/` in the current game instance. For isolated launcher profiles, use that profile's game directory.
 
@@ -296,8 +314,8 @@ A: Turn off "Enable Scheduled Messages" in the configuration interface. No game 
 
 <p align="center">
   Made with ❤️ by <b>Real_SShwer</b><br>
-  <a href="https://github.com/yourusername/rss-automessage">GitHub</a> • 
-  <a href="https://github.com/yourusername/rss-automessage/issues">Issues</a> • 
-  <a href="https://github.com/yourusername/rss-automessage/releases">Releases</a>
+  <a href="https://github.com/ZHENXUWEI/rss-automessage">GitHub</a> •
+  <a href="https://github.com/ZHENXUWEI/rss-automessage/issues">Issues</a> •
+  <a href="https://github.com/ZHENXUWEI/rss-automessage/releases">Releases</a>
 </p>
 

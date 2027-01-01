@@ -13,7 +13,7 @@
   },
   "license": "MIT",
   "icon": "assets/rss-automessage/icon.png",
-  "environment": "*",
+  "environment": "client",
   "entrypoints": {
     "main": [
       "cn.islys.RSsAutoMessage"
@@ -26,12 +26,12 @@
     ]
   },
   "depends": {
-    "fabricloader": ">=0.19.3",
-    "minecraft": ">=26.3 <26.4",
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.4",
     "java": ">=25",
-    "fabric-api": ">=0.164.0",
-    "modmenu": ">=21.0.0",
-    "yet_another_config_lib_v3": ">=3.9.7"
+    "fabric-api": ">=0.169.4",
+    "modmenu": ">=22.0.0",
+    "yet_another_config_lib_v3": ">=3.9.12"
   },
   "suggests": {}
 }

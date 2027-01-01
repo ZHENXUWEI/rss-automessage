@@ -1,0 +1,40 @@
+// ./gradlew --init-script scripts/fabric-smoke.init.gradle runClient
+// The QA entry point is a separate development mod, never part of the release JAR.
+import java.nio.file.Files
+
+allprojects {
+    afterEvaluate { project ->
+        if (!project.plugins.hasPlugin('net.fabricmc.fabric-loom')) return
+
+        def smoke = project.sourceSets.create('fabricSmoke') {
+            java.srcDirs = [project.file('src/smoke/java')]
+            resources.srcDirs = [project.file('src/smoke/resources')]
+            compileClasspath += project.sourceSets.main.output + project.sourceSets.client.output +
+                    project.sourceSets.client.compileClasspath
+        }
+        project.loom.mods.create('rss-automessage-qa') { sourceSet smoke }
+
+        def runRoot = project.file('run').toPath()
+        Files.createDirectories(runRoot)
+        def directory = Files.createTempDirectory(runRoot, 'qa-fabric-' + project.minecraft_version + '-').toFile()
+        new File(directory, 'config').mkdirs()
+        new File(directory, 'options.txt').setText('lang:zh_cn\nguiScale:2\nfullscreen:false\nrenderDistance:4\nsimulationDistance:5\nmaxFps:30\nsoundCategory_master:0.0\n', 'UTF-8')
+        def config = [
+                enableScheduledMessages: false, sendOnJoin: false, enableLoop: false,
+                scheduledMessageList: [], selectedTextFile: '', currentMessageIndex: 0,
+                sendIntervalMs: 300000, randomSend: false,
+                enableAutoReply: false, autoReplyTriggers: [], autoReplyMessage: '', autoReplyCooldownMs: 3000,
+                showCountdown: true, showAllMessages: false
+        ]
+        new File(directory, 'config/rss-automessage.json').setText(groovy.json.JsonOutput.toJson(config), 'UTF-8')
+        println 'Fabric smoke game directory: ' + directory
+        project.loom.runs.named('client') {
+            runDirectory.set(directory)
+            programArgs '--width', '1280', '--height', '720', '--username', 'AutoMessageQA'
+        }
+        project.tasks.named('runClient') {
+            dependsOn project.tasks.named(smoke.classesTaskName)
+            classpath smoke.output
+        }
+    }
+}

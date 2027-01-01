@@ -1,26 +1,23 @@
-# Dependency audit — branch 26.3
+# Minecraft 26.4 · Fabric
 
-| Component | Version |
-|---|---|
-| Supported Minecraft | >=26.3 <26.4 |
-| Compile Minecraft | 26.3 |
-| Java | 25 |
-| Fabric Loader (build / dependency-required minimum) | 0.19.5 / 0.19.3 |
-| Fabric API | 0.164.0+26.3 |
-| Mod Menu | 21.0.0 |
-| YACL | 3.9.7+26.3-fabric |
-| Loom / Gradle | 1.17.21 / 9.6.0 |
+This branch targets Minecraft 26.4 with Java 25. Use Fabric Loader 0.20.1, Fabric API 0.169.4+26.4, Mod Menu 22.0.0 and YACL 3.9.12+26.4-fabric. Install the three dependency mods separately. The published archive is client-only.
 
-The resolved dependency JARs' fabric.mod.json were inspected on 2026-10-20. Fabric API sets the Loader minimum to 0.19.3. Install dependency variants for Minecraft 26.3; dependencies are not bundled into this mod.
+Gradle 9.9.4 and Loom 1.20.2 handle Mojang's 26.4 library version strings. The HUD uses the single-argument render-state callback. The client probe opens the mod's registered Mod Menu factory and exercises real YACL screens.
 
-Ported from 26.2 commit e1268d9. Screen switching/current-screen checks use Minecraft.gui.setScreen()/screen(); toast access uses gui.toastManager(); chat and hidden-HUD access use gui.hud. Async TXT reads still check that the selector is current before applying messages. Main-menu feedback uses SystemToast and in-world feedback uses addClientSystemMessage. Opening the TXT folder uses Blaze3D.openPath(Path), the same API used by the 26.3 vanilla resource-pack screen after the SDL transition.
+```sh
+./gradlew clean build
+./gradlew --init-script scripts/fabric-smoke.init.gradle runClient
+```
 
-Verified locally on 2026-10-20: clean Gradle build succeeded with JDK 25; 16 TXT checks and 11 message-editor checks passed. Binary archive size: 116198 bytes. Java class major 69, TXT selector classes present, no test classes, nested dependency JARs or promotional icon720-450.png. The original promotional image remains on disk.
+The second command requires a graphical desktop. It creates a separate game directory under `run/` and writes `fabric-smoke-result.json` there on success. Test code is excluded from both published JARs.
 
-Minecraft 26.3 has not been tested in game. The owner reports manual testing passed on 1.20.4 and 1.21.8; other versions have build verification only.
+## Final 26.4 verification
 
-Primary compatibility references:
-- [Fabric 26.3 migration notes](https://fabricmc.net/2026/09/15/263.html)
-- [Mod Menu 21.0.0](https://modrinth.com/mod/modmenu/version/kyy7dbrZ)
-- [YACL 3.9.7 for 26.3](https://modrinth.com/mod/yacl/version/s9SjoFu1)
-- [Loom 1.17.21 module metadata](https://maven.fabricmc.net/net/fabricmc/fabric-loom/1.17.21/fabric-loom-1.17.21.module)
+The local Windows build passed 82 standalone checks (49 file and format, 11 editor, 22 delivery). Windows did not allow creation of symbolic links for seven additional conditional checks. The TXT reader also rejects Windows directory junctions. The isolated game client passed 33 checks. The probe checks switching and cancelling TXT imports, invalid configuration values, command round trips, quick import followed by clear, and file persistence. Only after verifying an unpublished integrated server with an in-memory connection does it enable the scheduler. It checks creative → spectator → creative and clears the queue before the survival command. The client then exits. Public multiplayer, live replies from a second account and visual HUD positioning were not assessed.
+
+## Defensive review
+
+- Delayed replies run on the client tick, with one pending reply per session. Identity, enablement and the configured reply are checked before delivery. The scheduler respects the client's chat and command permissions.
+- Queue snapshots are invalidated on replacement, clearing, logout or a connection change. Only a final type suffix has special meaning. Untagged slash entries are skipped to avoid public disclosure.
+- The selector and quick import reject invalid UTF-8, invalid message bodies, links and oversized inputs. A closed screen or superseded import cannot overwrite a newer selection. Exports are validated before atomic replacement.
+- The 2027-01-01 [OSV](https://osv.dev/) Maven version check included the Mojang manifest, loader and selected mod dependencies. The game lists `log4j-api:2.26.0`, affected by [CVE-2026-49844](https://logging.apache.org/security.html#CVE-2026-49844) when non-finite numbers are serialized by `MapMessage.asJson()`. AutoMessage does not use that API or ship a Log4j replacement. An advisory match on a game library does not establish an exploitable mod path. Public databases may omit mod artifacts, locally ported code or unreported issues.

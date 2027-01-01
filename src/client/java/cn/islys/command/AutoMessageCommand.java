@@ -7,7 +7,6 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommands; // 1. 导入新
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
 public class AutoMessageCommand {
@@ -27,41 +26,9 @@ public class AutoMessageCommand {
                                     Component.literal("正在导入消息列表...").withStyle(ChatFormatting.YELLOW)
                             );
 
-                            // 异步执行避免卡顿
-                            new Thread(() -> {
-                                MessageImporter.ImportResult result = MessageImporter.importFromDefault();
-
-                                Minecraft.getInstance().execute(() -> {
-                                    if (result.success()) {
-                                        source.sendFeedback(
-                                                Component.literal("✓ " + result.message())
-                                                        .withStyle(ChatFormatting.GREEN)
-                                        );
-
-                                        // 显示部分错误
-                                        if (result.errors() != null && !result.errors().isEmpty()) {
-                                            int showErrors = Math.min(3, result.errors().size());
-                                            for (int i = 0; i < showErrors; i++) {
-                                                source.sendFeedback(
-                                                        Component.literal("! " + result.errors().get(i))
-                                                                .withStyle(ChatFormatting.RED)
-                                                );
-                                            }
-                                            if (result.errors().size() > 3) {
-                                                source.sendFeedback(
-                                                        Component.literal("... 还有 " + (result.errors().size() - 3) + " 个错误")
-                                                                .withStyle(ChatFormatting.GRAY)
-                                                );
-                                            }
-                                        }
-                                    } else {
-                                        source.sendFeedback(
-                                                Component.literal("✗ " + result.message())
-                                                        .withStyle(ChatFormatting.RED)
-                                        );
-                                    }
-                                });
-                            }, "AutoMessage-Import").start();
+                            MessageImporter.importDefaultAsync(null, result ->
+                                    source.sendFeedback(Component.literal(result.message())
+                                            .withStyle(result.success() ? ChatFormatting.GREEN : ChatFormatting.RED)));
 
                             return 1;
                         })
@@ -87,11 +54,10 @@ public class AutoMessageCommand {
                 .then(ClientCommands.literal("example")
                         .executes(context -> {
                             FabricClientCommandSource source = context.getSource();
-                            MessageImporter.createExampleFile();
-                            source.sendFeedback(
-                                    Component.literal("✓ 已创建示例文件 config/rss-automessage/messages-example.txt")
-                                            .withStyle(ChatFormatting.GREEN)
-                            );
+                            boolean success = MessageImporter.createExampleFile();
+                            source.sendFeedback(Component.literal(success
+                                    ? "✓ 已创建示例文件 config/rss-automessage/messages-example.txt"
+                                    : "✗ 无法创建示例文件").withStyle(success ? ChatFormatting.GREEN : ChatFormatting.RED));
                             return 1;
                         })
                 )
@@ -100,7 +66,7 @@ public class AutoMessageCommand {
                             FabricClientCommandSource source = context.getSource();
                             AutoMessengerConfig config = AutoMessengerConfig.getInstance();
                             int count = config.scheduledMessageList.size();
-                            config.scheduledMessageList.clear();
+                            config.replaceMessages(java.util.List.of(), "");
                             AutoMessengerConfig.save();
                             source.sendFeedback(
                                     Component.literal("✓ 已清空 " + count + " 条消息")
